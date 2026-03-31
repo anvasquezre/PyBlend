@@ -2,6 +2,7 @@
 
 from typing import Optional
 
+from src.logger.logger import get_logger
 from src.models.ingredient import (
     Ingredient,
     MacroNutrients,
@@ -9,6 +10,8 @@ from src.models.ingredient import (
     NutritionalProfile,
 )
 from src.models.recipe import Recipe, RecipeIngredient
+
+LOGGER = get_logger(__name__)
 
 
 class Dehydration:
@@ -134,6 +137,17 @@ class Dehydration:
         # Get water content per 100g
         water_per_100g = ingredient.nutritional_profile.macronutrients.water_g
         solids_per_100g = 100.0 - water_per_100g
+        if solids_per_100g <= 0:
+            LOGGER.error(
+                "Cannot dehydrate ingredient with zero solids: %s (%s) water_g=%.2f",
+                ingredient.name,
+                ingredient.id,
+                water_per_100g,
+            )
+            raise ValueError(
+                "Cannot dehydrate ingredient with zero solids content: "
+                f"{ingredient.name} ({ingredient.id}) water_g={water_per_100g:.2f}"
+            )
         
         # Calculate absolute water content in original quantity
         water_in_original_g = (original_quantity_g / 100.0) * water_per_100g

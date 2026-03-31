@@ -51,6 +51,8 @@ class QuantityOptimizer:
         """
         constraints = self.criteria.ingredient_constraints
 
+        min_positive = self._min_positive_quantity()
+
         # Get mandatory ingredient constraints
         mandatory_qty_constraints = self._get_mandatory_constraints(ingredients)
 
@@ -64,6 +66,7 @@ class QuantityOptimizer:
             else:
                 lower = constraints.min_quantity_g
                 upper = constraints.max_quantity_g
+            lower, upper = self._normalize_bounds(lower, upper, min_positive)
             bounds_list.append((lower, upper))
 
         bounds = Bounds(lb=[b[0] for b in bounds_list], ub=[b[1] for b in bounds_list])
@@ -133,11 +136,26 @@ class QuantityOptimizer:
         self, ingredients: List[Ingredient], quantities: np.ndarray
     ) -> Recipe:
         """Create a Recipe object from ingredients and quantities."""
+        min_positive = self._min_positive_quantity()
         recipe_ingredients = [
-            RecipeIngredient(ingredient=ing, quantity_g=float(qty))
+            RecipeIngredient(
+                ingredient=ing, quantity_g=max(float(qty), min_positive)
+            )
             for ing, qty in zip(ingredients, quantities)
         ]
         return Recipe(name="Optimized", ingredients=recipe_ingredients)
+
+    @staticmethod
+    def _min_positive_quantity() -> float:
+        return 1e-6
+
+    @staticmethod
+    def _normalize_bounds(
+        lower: float, upper: float, min_positive: float
+    ) -> Tuple[float, float]:
+        lower = max(lower, min_positive)
+        upper = max(upper, lower)
+        return lower, upper
 
     def _get_mandatory_constraints(
         self, ingredients: List[Ingredient]

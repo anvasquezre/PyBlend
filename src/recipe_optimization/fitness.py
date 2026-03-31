@@ -372,7 +372,17 @@ class FitnessEvaluator:
             )
 
         # Check mandatory ingredients
-        recipe_ingredient_ids = {ri.ingredient.id for ri in recipe.ingredients}
+        # Normalize IDs: dehydrated ingredients have an "__dehydrated" suffix appended
+        # by the Dehydration unit operation.  Strip it so mandatory/forbidden ID checks
+        # work correctly regardless of whether the recipe is raw or dehydrated.
+        _DEHYDRATED_SUFFIX = "__dehydrated"
+
+        def _base_id(ingredient_id: str) -> str:
+            if ingredient_id.endswith(_DEHYDRATED_SUFFIX):
+                return ingredient_id[: -len(_DEHYDRATED_SUFFIX)]
+            return ingredient_id
+
+        recipe_ingredient_ids = {_base_id(ri.ingredient.id) for ri in recipe.ingredients}
 
         # Extract mandatory IDs (handles both str and MandatoryIngredient)
         mandatory_ids = []
@@ -393,8 +403,8 @@ class FitnessEvaluator:
 
         # Check mandatory ingredient quantities
         for ri in recipe.ingredients:
-            if ri.ingredient.id in mandatory_qty_constraints:
-                min_qty, max_qty = mandatory_qty_constraints[ri.ingredient.id]
+            if _base_id(ri.ingredient.id) in mandatory_qty_constraints:
+                min_qty, max_qty = mandatory_qty_constraints[_base_id(ri.ingredient.id)]
                 if min_qty is not None and ri.quantity_g < min_qty:
                     violations.append(
                         f"Mandatory ingredient {ri.ingredient.name} quantity too low: "
@@ -406,7 +416,7 @@ class FitnessEvaluator:
                         f"{ri.quantity_g:.1f}g > {max_qty}g"
                     )
 
-        # Check forbidden ingredients
+        # Check forbidden ingredients (recipe_ingredient_ids already normalized)
         for forbidden_id in constraints.forbidden_ingredient_ids:
             if forbidden_id in recipe_ingredient_ids:
                 violations.append(f"Contains forbidden ingredient: {forbidden_id}")

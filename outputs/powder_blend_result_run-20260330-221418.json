@@ -39,7 +39,22 @@
           "max_quantity_g": null
         },
         {
-          "ingredient_id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+          "ingredient_id": "8ef51b",
+          "min_quantity_g": 0.0,
+          "max_quantity_g": 100.0
+        },
+        {
+          "ingredient_id": "a498f1",
+          "min_quantity_g": 0.0,
+          "max_quantity_g": 100.0
+        },
+        {
+          "ingredient_id": "3c7b85",
+          "min_quantity_g": 50.0,
+          "max_quantity_g": 70.0
+        },
+        {
+          "ingredient_id": "f8453c",
           "min_quantity_g": 0.0,
           "max_quantity_g": 100.0
         }
@@ -1666,7 +1681,47 @@
       ]
     },
     {
-      "id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+      "id": "8ef51b",
+      "name": "Organic Rice Protein Powder",
+      "category": "Protein",
+      "nutritional_profile": {
+        "macronutrients": {
+          "protein_g": 81.5,
+          "fat_g": 1.5,
+          "carbohydrate_g": 10.0,
+          "fiber_g": 6.5,
+          "energy_kcal": 370.0,
+          "water_g": 7.0
+        },
+        "micronutrients": {
+          "calcium_mg": 150.0,
+          "iron_mg": 14.0,
+          "vitamin_a_iu": 0.0,
+          "vitamin_c_mg": 0.0
+        }
+      },
+      "flavor_profile": {
+        "sweetness_score": 1.0,
+        "bitterness_score": 2.0,
+        "umami_score": 1.0,
+        "sourness_score": 0.0,
+        "saltiness_score": 0.0,
+        "aroma_intensity": 3.0,
+        "texture_profile": "Mild earthy flavor, slightly chalky texture"
+      },
+      "cost_per_kg_usd": 20.0,
+      "process_constraints": {
+        "min_qty_per_100_g": 0.0,
+        "max_qty_per_100_g": 100.0
+      },
+      "sources": [
+        "Amagliani et al., 2017",
+        "USDA NOP regulations",
+        "Bulk ingredient supplier data"
+      ]
+    },
+    {
+      "id": "a498f1",
       "name": "Vital Wheat Gluten",
       "category": "Protein",
       "nutritional_profile": {
@@ -1701,6 +1756,85 @@
       },
       "sources": [
         "Web research context provided"
+      ]
+    },
+    {
+      "id": "3c7b85",
+      "name": "Sesame Protein Concentrate",
+      "category": "Protein",
+      "nutritional_profile": {
+        "macronutrients": {
+          "protein_g": 60.0,
+          "fat_g": 8.0,
+          "carbohydrate_g": 8.0,
+          "fiber_g": 8.0,
+          "energy_kcal": 400.0,
+          "water_g": 24.0
+        },
+        "micronutrients": {
+          "calcium_mg": 350.0,
+          "iron_mg": 10.0,
+          "vitamin_a_iu": 0.0,
+          "vitamin_c_mg": 0.0
+        }
+      },
+      "flavor_profile": {
+        "sweetness_score": 1.0,
+        "bitterness_score": 2.0,
+        "umami_score": 3.0,
+        "sourness_score": 1.0,
+        "saltiness_score": 1.0,
+        "aroma_intensity": 4.0,
+        "texture_profile": "Mild sesame flavor, emulsifying and water-binding properties"
+      },
+      "cost_per_kg_usd": 12.0,
+      "process_constraints": {
+        "min_qty_per_100_g": 50.0,
+        "max_qty_per_100_g": 70.0
+      },
+      "sources": [
+        "Web research context provided"
+      ]
+    },
+    {
+      "id": "f8453c",
+      "name": "Fermented Vegan Protein Blend (including Organic Hemp Protein)",
+      "category": "Protein",
+      "nutritional_profile": {
+        "macronutrients": {
+          "protein_g": 72.0,
+          "fat_g": 7.0,
+          "carbohydrate_g": 8.0,
+          "fiber_g": 8.0,
+          "energy_kcal": 380.0,
+          "water_g": 13.0
+        },
+        "micronutrients": {
+          "calcium_mg": 40.0,
+          "iron_mg": 7.0,
+          "vitamin_a_iu": 0.0,
+          "vitamin_c_mg": 0.0
+        }
+      },
+      "flavor_profile": {
+        "sweetness_score": 1.0,
+        "bitterness_score": 3.0,
+        "umami_score": 2.0,
+        "sourness_score": 1.0,
+        "saltiness_score": 0.0,
+        "aroma_intensity": 3.0,
+        "texture_profile": "Powdery, slightly gritty"
+      },
+      "cost_per_kg_usd": 74.0,
+      "process_constraints": {
+        "min_qty_per_100_g": 0.0,
+        "max_qty_per_100_g": 100.0
+      },
+      "sources": [
+        "USDA FoodData Central",
+        "Manitoba Harvest product data",
+        "Pivot Bio product descriptions",
+        "Verified retail listings"
       ]
     }
   ],
@@ -1746,7 +1880,7 @@
             "nan"
           ]
         },
-        "quantity_g": 40.0
+        "quantity_g": 50.0
       },
       {
         "ingredient": {
@@ -1787,11 +1921,54 @@
             "nan"
           ]
         },
-        "quantity_g": 40.0
+        "quantity_g": 30.0
       },
       {
         "ingredient": {
-          "id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+          "id": "8ef51b",
+          "name": "Organic Rice Protein Powder",
+          "category": "Protein",
+          "nutritional_profile": {
+            "macronutrients": {
+              "protein_g": 81.5,
+              "fat_g": 1.5,
+              "carbohydrate_g": 10.0,
+              "fiber_g": 6.5,
+              "energy_kcal": 370.0,
+              "water_g": 7.0
+            },
+            "micronutrients": {
+              "calcium_mg": 150.0,
+              "iron_mg": 14.0,
+              "vitamin_a_iu": 0.0,
+              "vitamin_c_mg": 0.0
+            }
+          },
+          "flavor_profile": {
+            "sweetness_score": 1.0,
+            "bitterness_score": 2.0,
+            "umami_score": 1.0,
+            "sourness_score": 0.0,
+            "saltiness_score": 0.0,
+            "aroma_intensity": 3.0,
+            "texture_profile": "Mild earthy flavor, slightly chalky texture"
+          },
+          "cost_per_kg_usd": 20.0,
+          "process_constraints": {
+            "min_qty_per_100_g": 0.0,
+            "max_qty_per_100_g": 100.0
+          },
+          "sources": [
+            "Amagliani et al., 2017",
+            "USDA NOP regulations",
+            "Bulk ingredient supplier data"
+          ]
+        },
+        "quantity_g": 15.0
+      },
+      {
+        "ingredient": {
+          "id": "a498f1",
           "name": "Vital Wheat Gluten",
           "category": "Protein",
           "nutritional_profile": {
@@ -1828,14 +2005,99 @@
             "Web research context provided"
           ]
         },
-        "quantity_g": 20.0
+        "quantity_g": 5.0
+      },
+      {
+        "ingredient": {
+          "id": "3c7b85",
+          "name": "Sesame Protein Concentrate",
+          "category": "Protein",
+          "nutritional_profile": {
+            "macronutrients": {
+              "protein_g": 60.0,
+              "fat_g": 8.0,
+              "carbohydrate_g": 8.0,
+              "fiber_g": 8.0,
+              "energy_kcal": 400.0,
+              "water_g": 24.0
+            },
+            "micronutrients": {
+              "calcium_mg": 350.0,
+              "iron_mg": 10.0,
+              "vitamin_a_iu": 0.0,
+              "vitamin_c_mg": 0.0
+            }
+          },
+          "flavor_profile": {
+            "sweetness_score": 1.0,
+            "bitterness_score": 2.0,
+            "umami_score": 3.0,
+            "sourness_score": 1.0,
+            "saltiness_score": 1.0,
+            "aroma_intensity": 4.0,
+            "texture_profile": "Mild sesame flavor, emulsifying and water-binding properties"
+          },
+          "cost_per_kg_usd": 12.0,
+          "process_constraints": {
+            "min_qty_per_100_g": 50.0,
+            "max_qty_per_100_g": 70.0
+          },
+          "sources": [
+            "Web research context provided"
+          ]
+        },
+        "quantity_g": 60.0
+      },
+      {
+        "ingredient": {
+          "id": "f8453c",
+          "name": "Fermented Vegan Protein Blend (including Organic Hemp Protein)",
+          "category": "Protein",
+          "nutritional_profile": {
+            "macronutrients": {
+              "protein_g": 72.0,
+              "fat_g": 7.0,
+              "carbohydrate_g": 8.0,
+              "fiber_g": 8.0,
+              "energy_kcal": 380.0,
+              "water_g": 13.0
+            },
+            "micronutrients": {
+              "calcium_mg": 40.0,
+              "iron_mg": 7.0,
+              "vitamin_a_iu": 0.0,
+              "vitamin_c_mg": 0.0
+            }
+          },
+          "flavor_profile": {
+            "sweetness_score": 1.0,
+            "bitterness_score": 3.0,
+            "umami_score": 2.0,
+            "sourness_score": 1.0,
+            "saltiness_score": 0.0,
+            "aroma_intensity": 3.0,
+            "texture_profile": "Powdery, slightly gritty"
+          },
+          "cost_per_kg_usd": 74.0,
+          "process_constraints": {
+            "min_qty_per_100_g": 0.0,
+            "max_qty_per_100_g": 100.0
+          },
+          "sources": [
+            "USDA FoodData Central",
+            "Manitoba Harvest product data",
+            "Pivot Bio product descriptions",
+            "Verified retail listings"
+          ]
+        },
+        "quantity_g": 50.0
       }
     ],
     "description": "Baseline raw formulation prior to dehydration"
   },
   "seed_metadata": {
     "target_recipe_weight_g": 100.0,
-    "total_weight_g": 100.0,
+    "total_weight_g": 210.0,
     "method": "llm",
     "decisions": [
       {
@@ -1843,28 +2105,64 @@
         "name": "Soy Protein Isolate",
         "min_quantity_g": 0.0,
         "max_quantity_g": 100.0,
-        "quantity_g": 40.0,
+        "quantity_g": 50.0,
         "source": "llm",
-        "note": null
+        "note": "name=\"Soy Protein Isolate\"; description=\"A very high protein isolate (~85-90g/100g) with a complete amino acid profile, neutral flavor, and common use as a protein source and binder. Widely available and economical (~$1-2/100g). Confirmed by both web and local sources, including commercial vegan protein blends.\"; feasibility_score=\"1.0\"; functional_roles=\"Protein source, Binder\"; nutritional_highlights=\"Complete amino acid profile, High protein density\"; sourcing_notes=\"Widely available in US market; economical bulk pricing supports cost target.\""
       },
       {
         "ingredient_id": "33",
         "name": "Pea Protein Isolate",
         "min_quantity_g": 0.0,
         "max_quantity_g": 100.0,
-        "quantity_g": 40.0,
+        "quantity_g": 30.0,
+        "source": "llm",
+        "note": "name=\"Pea Protein Isolate\"; description=\"High protein (~80g/100g) isolate with good solubility and high lysine content, mild earthy flavor, used as protein source and emulsifier. Commonly included in commercial vegan protein blends alongside soy and rice proteins. Cost-effective (~$1-2/100g).\"; feasibility_score=\"1.0\"; functional_roles=\"Protein source, Emulsifier\"; nutritional_highlights=\"High lysine content, Good solubility\"; sourcing_notes=\"Common isolate with strong commercial availability and cost efficiency.\""
+      },
+      {
+        "ingredient_id": "8ef51b",
+        "name": "Organic Rice Protein Powder",
+        "min_quantity_g": 0.0,
+        "max_quantity_g": 100.0,
+        "quantity_g": 15.0,
         "source": "llm",
         "note": null
       },
       {
-        "ingredient_id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+        "ingredient_id": "a498f1",
         "name": "Vital Wheat Gluten",
         "min_quantity_g": 0.0,
         "max_quantity_g": 100.0,
-        "quantity_g": 20.0,
+        "quantity_g": 5.0,
         "source": "llm",
         "note": null
+      },
+      {
+        "ingredient_id": "3c7b85",
+        "name": "Sesame Protein Concentrate",
+        "min_quantity_g": 50.0,
+        "max_quantity_g": 70.0,
+        "quantity_g": 60.0,
+        "source": "fallback",
+        "note": "Fallback to midpoint; name=\"Sesame Protein Concentrate\"; description=\"Moderate to high protein concentrate used in fermented vegan protein blends, provides balanced amino acids and nutty flavor. Found in commercial snack and energy bar formulations. May increase cost and flavor complexity.\"; feasibility_score=\"0.75\"; functional_roles=\"Protein source, Flavor enhancer\"; nutritional_highlights=\"Balanced amino acids, Adds nutty flavor\"; sourcing_notes=\"Available in specialty vegan protein blends; moderate commercial availability.\""
+      },
+      {
+        "ingredient_id": "f8453c",
+        "name": "Fermented Vegan Protein Blend (including Organic Hemp Protein)",
+        "min_quantity_g": 0.0,
+        "max_quantity_g": 100.0,
+        "quantity_g": 50.0,
+        "source": "fallback",
+        "note": "Fallback to midpoint; name=\"Fermented Vegan Protein Blend (including Organic Hemp Protein)\"; description=\"A blend of fermented pea protein isolate, sesame protein concentrate, and organic hemp protein providing moderate to high protein (~50-60g/100g), with improved digestibility and flavor profile. Used in commercial snack and energy bars.\"; feasibility_score=\"0.7\"; functional_roles=\"Protein source, Flavor enhancer\"; nutritional_highlights=\"Improved digestibility, Contains healthy fats and fiber from hemp\"; sourcing_notes=\"Niche ingredient blend with moderate cost and availability; flavor and cost considerations apply.\""
       }
+    ],
+    "insights": [
+      "High-protein vegan blends achieving \u226560g protein/100g rely primarily on isolates/concentrates of soy, pea, and rice proteins due to their high protein density and complementary amino acid profiles.",
+      "Soy and pea protein isolates are the most cost-effective and widely available ingredients, making them foundational for blends under $10/100g.",
+      "Rice protein complements legume proteins by providing sulfur amino acids, improving overall protein quality and nutritional completeness.",
+      "Wheat gluten offers functional benefits as a binder and texturizer but introduces gluten allergen concerns, which may limit its use depending on target consumer needs.",
+      "Specialty proteins like sesame protein concentrate and fermented blends including hemp protein add nutritional and flavor complexity but may increase cost and impact flavor profiles, requiring careful formulation.",
+      "Natural flavors are important to mask characteristic off-notes of plant protein isolates and improve consumer acceptance, especially in powdered drink applications.",
+      "Commercially available vegan protein blends typically contain 3-5 protein ingredients plus flavor and functional additives, aligning well with the brief's ingredient count and cost constraints."
     ]
   },
   "optimization_result": {
@@ -1908,7 +2206,7 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 40.308370044052865
+              "quantity_g": 25.339241207421765
             },
             {
               "ingredient": {
@@ -1944,11 +2242,47 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 40.08810572687225
+              "quantity_g": 15.120465245084462
             },
             {
               "ingredient": {
-                "id": "8e26be52-c811-4643-afe7-c7ae1ca498f1__dehydrated",
+                "id": "8ef51b__dehydrated",
+                "name": "Organic Rice Protein Powder (Dehydrated)",
+                "category": "Protein",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 78.87096774193549,
+                    "fat_g": 1.4516129032258065,
+                    "carbohydrate_g": 9.67741935483871,
+                    "fiber_g": 6.290322580645162,
+                    "energy_kcal": 358.06451612903226,
+                    "water_g": 10.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 145.16129032258064,
+                    "iron_mg": 13.548387096774194,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 1.0,
+                  "bitterness_score": 2.0,
+                  "umami_score": 1.0,
+                  "sourness_score": 0.0,
+                  "saltiness_score": 0.0,
+                  "aroma_intensity": 3.0,
+                  "texture_profile": "Mild earthy flavor, slightly chalky texture"
+                },
+                "cost_per_kg_usd": 19.35483870967742,
+                "process_constraints": null,
+                "sources": []
+              },
+              "quantity_g": 7.726391581279424
+            },
+            {
+              "ingredient": {
+                "id": "a498f1__dehydrated",
                 "name": "Vital Wheat Gluten (Dehydrated)",
                 "category": "Protein",
                 "nutritional_profile": {
@@ -1980,7 +2314,79 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 19.603524229074893
+              "quantity_g": 2.4646912212683465
+            },
+            {
+              "ingredient": {
+                "id": "3c7b85__dehydrated",
+                "name": "Sesame Protein Concentrate (Dehydrated)",
+                "category": "Protein",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 71.05263157894737,
+                    "fat_g": 9.473684210526315,
+                    "carbohydrate_g": 9.473684210526315,
+                    "fiber_g": 9.473684210526315,
+                    "energy_kcal": 473.6842105263157,
+                    "water_g": 10.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 414.4736842105263,
+                    "iron_mg": 11.842105263157894,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 1.0,
+                  "bitterness_score": 2.0,
+                  "umami_score": 3.0,
+                  "sourness_score": 1.0,
+                  "saltiness_score": 1.0,
+                  "aroma_intensity": 4.0,
+                  "texture_profile": "Mild sesame flavor, emulsifying and water-binding properties"
+                },
+                "cost_per_kg_usd": 14.210526315789473,
+                "process_constraints": null,
+                "sources": []
+              },
+              "quantity_g": 25.256161728053172
+            },
+            {
+              "ingredient": {
+                "id": "f8453c__dehydrated",
+                "name": "Fermented Vegan Protein Blend (including Organic Hemp Protein) (Dehydrated)",
+                "category": "Protein",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 74.48275862068967,
+                    "fat_g": 7.241379310344828,
+                    "carbohydrate_g": 8.275862068965518,
+                    "fiber_g": 8.275862068965518,
+                    "energy_kcal": 393.1034482758621,
+                    "water_g": 10.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 41.37931034482759,
+                    "iron_mg": 7.241379310344828,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 1.0,
+                  "bitterness_score": 3.0,
+                  "umami_score": 2.0,
+                  "sourness_score": 1.0,
+                  "saltiness_score": 0.0,
+                  "aroma_intensity": 3.0,
+                  "texture_profile": "Powdery, slightly gritty"
+                },
+                "cost_per_kg_usd": 76.55172413793105,
+                "process_constraints": null,
+                "sources": []
+              },
+              "quantity_g": 24.093049016892824
             }
           ],
           "description": "Baseline raw formulation prior to dehydration [Dehydrated]"
@@ -2027,7 +2433,7 @@
                   "nan"
                 ]
               },
-              "quantity_g": 39.647577092511014
+              "quantity_g": 24.923843810578784
             },
             {
               "ingredient": {
@@ -2068,11 +2474,54 @@
                   "nan"
                 ]
               },
-              "quantity_g": 39.647577092511014
+              "quantity_g": 14.954306286347272
             },
             {
               "ingredient": {
-                "id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+                "id": "8ef51b",
+                "name": "Organic Rice Protein Powder",
+                "category": "Protein",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 81.5,
+                    "fat_g": 1.5,
+                    "carbohydrate_g": 10.0,
+                    "fiber_g": 6.5,
+                    "energy_kcal": 370.0,
+                    "water_g": 7.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 150.0,
+                    "iron_mg": 14.0,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 1.0,
+                  "bitterness_score": 2.0,
+                  "umami_score": 1.0,
+                  "sourness_score": 0.0,
+                  "saltiness_score": 0.0,
+                  "aroma_intensity": 3.0,
+                  "texture_profile": "Mild earthy flavor, slightly chalky texture"
+                },
+                "cost_per_kg_usd": 20.0,
+                "process_constraints": {
+                  "min_qty_per_100_g": 0.0,
+                  "max_qty_per_100_g": 100.0
+                },
+                "sources": [
+                  "Amagliani et al., 2017",
+                  "USDA NOP regulations",
+                  "Bulk ingredient supplier data"
+                ]
+              },
+              "quantity_g": 7.477153143173636
+            },
+            {
+              "ingredient": {
+                "id": "a498f1",
                 "name": "Vital Wheat Gluten",
                 "category": "Protein",
                 "nutritional_profile": {
@@ -2109,17 +2558,102 @@
                   "Web research context provided"
                 ]
               },
-              "quantity_g": 19.823788546255507
+              "quantity_g": 2.4923843810578785
+            },
+            {
+              "ingredient": {
+                "id": "3c7b85",
+                "name": "Sesame Protein Concentrate",
+                "category": "Protein",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 60.0,
+                    "fat_g": 8.0,
+                    "carbohydrate_g": 8.0,
+                    "fiber_g": 8.0,
+                    "energy_kcal": 400.0,
+                    "water_g": 24.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 350.0,
+                    "iron_mg": 10.0,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 1.0,
+                  "bitterness_score": 2.0,
+                  "umami_score": 3.0,
+                  "sourness_score": 1.0,
+                  "saltiness_score": 1.0,
+                  "aroma_intensity": 4.0,
+                  "texture_profile": "Mild sesame flavor, emulsifying and water-binding properties"
+                },
+                "cost_per_kg_usd": 12.0,
+                "process_constraints": {
+                  "min_qty_per_100_g": 50.0,
+                  "max_qty_per_100_g": 70.0
+                },
+                "sources": [
+                  "Web research context provided"
+                ]
+              },
+              "quantity_g": 29.908612572694544
+            },
+            {
+              "ingredient": {
+                "id": "f8453c",
+                "name": "Fermented Vegan Protein Blend (including Organic Hemp Protein)",
+                "category": "Protein",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 72.0,
+                    "fat_g": 7.0,
+                    "carbohydrate_g": 8.0,
+                    "fiber_g": 8.0,
+                    "energy_kcal": 380.0,
+                    "water_g": 13.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 40.0,
+                    "iron_mg": 7.0,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 1.0,
+                  "bitterness_score": 3.0,
+                  "umami_score": 2.0,
+                  "sourness_score": 1.0,
+                  "saltiness_score": 0.0,
+                  "aroma_intensity": 3.0,
+                  "texture_profile": "Powdery, slightly gritty"
+                },
+                "cost_per_kg_usd": 74.0,
+                "process_constraints": {
+                  "min_qty_per_100_g": 0.0,
+                  "max_qty_per_100_g": 100.0
+                },
+                "sources": [
+                  "USDA FoodData Central",
+                  "Manitoba Harvest product data",
+                  "Pivot Bio product descriptions",
+                  "Verified retail listings"
+                ]
+              },
+              "quantity_g": 24.923843810578784
             }
           ],
           "description": "Baseline raw formulation prior to dehydration"
         },
         "total_weight_g": 100.0,
-        "raw_total_weight_g": 99.1,
-        "total_cost_usd": 2.75,
-        "cost_per_100g_usd": 2.75,
+        "raw_total_weight_g": 104.7,
+        "total_cost_usd": 3.58,
+        "cost_per_100g_usd": 3.58,
         "scores": {
-          "overall_fitness": 0.05,
+          "overall_fitness": 1.0,
           "nutrition_score": 1.0,
           "cost_score": 1.0,
           "flavor_score": 0.0
@@ -2133,28 +2667,24 @@
           "energy": 1.0
         },
         "cost_details": {
-          "cost_per_kg": 27.45594713656388,
-          "cost_per_100g": 2.745594713656388,
-          "total_cost": 2.745594713656388,
+          "cost_per_kg": 35.75325394627527,
+          "cost_per_100g": 3.5753253946275274,
+          "total_cost": 3.575325394627527,
           "desirability": {
             "cost_per_kg": 1.0
           }
         },
-        "constraints_met": false,
-        "violations": [
-          "Missing mandatory ingredient: 32",
-          "Missing mandatory ingredient: 33",
-          "Missing mandatory ingredient: 8e26be52-c811-4643-afe7-c7ae1ca498f1"
-        ]
+        "constraints_met": true,
+        "violations": []
       }
     ],
     "generations_run": 0,
     "total_evaluations": 2,
-    "best_fitness": 0.050000000000000044,
-    "average_fitness": 0.050000000000000044,
+    "best_fitness": 1.0,
+    "average_fitness": 1.0,
     "fitness_history": [
-      0.050000000000000044,
-      0.050000000000000044
+      1.0,
+      1.0
     ],
     "diversity_history": [],
     "criteria_used": {
@@ -2196,9 +2726,24 @@
             "max_quantity_g": null
           },
           {
-            "ingredient_id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
-            "min_quantity_g": 0.0,
-            "max_quantity_g": 100.0
+            "ingredient_id": "8ef51b",
+            "min_quantity_g": null,
+            "max_quantity_g": null
+          },
+          {
+            "ingredient_id": "a498f1",
+            "min_quantity_g": null,
+            "max_quantity_g": null
+          },
+          {
+            "ingredient_id": "3c7b85",
+            "min_quantity_g": null,
+            "max_quantity_g": null
+          },
+          {
+            "ingredient_id": "f8453c",
+            "min_quantity_g": null,
+            "max_quantity_g": null
           }
         ],
         "forbidden_ingredient_ids": [],
@@ -2215,6 +2760,6 @@
       },
       "target_recipe_weight_g": 100.0
     },
-    "execution_time_seconds": 0.0012221336364746094
+    "execution_time_seconds": 0.0016107559204101562
   }
 }

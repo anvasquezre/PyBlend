@@ -6,6 +6,7 @@ thread pool, preserving input order and isolating per-ingredient failures.
 
 from __future__ import annotations
 
+import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Optional
 
@@ -61,7 +62,10 @@ class IngredientResolverService:
                 try:
                     ordered[idx] = future.result()
                 except Exception as exc:
-                    LOGGER.error("Unexpected error resolving %r: %s", name, exc)
+                    LOGGER.error(
+                        "Unexpected error resolving %r: %s\n%s",
+                        name, exc, traceback.format_exc(),
+                    )
 
         results = []
         for name, ingredient in zip(candidate_names, ordered):

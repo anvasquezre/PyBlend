@@ -40,7 +40,8 @@ _jobs_lock = threading.Lock()
 RESUME_NODES = [
     {"id": "extract_criteria",    "label": "Extract Criteria"},
     {"id": "collect_constraints", "label": "Collect Constraints"},
-    {"id": "deep_search",         "label": "Web Deep Search + Vector Search"},
+    {"id": "vector_search",       "label": "Vector Search"},
+    {"id": "deep_search",         "label": "Web Deep Search"},
     {"id": "insight_merger",      "label": "Insight Merger"},
     {"id": "resolver",            "label": "Ingredient Resolver"},
     {"id": "constraint_annotator","label": "Constraint Annotator"},
@@ -104,6 +105,17 @@ def _list_outputs() -> list[dict[str, Any]]:
             except ValueError:
                 pass
         stat = f.stat()
+        # For checkpoint files small enough to parse cheaply, surface the
+        # "running" status so freshly submitted jobs appear on the dashboard.
+        current_node_label = None
+        if kind == "checkpoint" and stat.st_size < 512 * 1024:
+            try:
+                raw = json.loads(f.read_text())
+                if raw.get("status") == "running":
+                    kind = "running"
+                    current_node_label = raw.get("current_node_label")
+            except Exception:
+                pass
         results.append(
             {
                 "filename": f.name,
@@ -112,6 +124,7 @@ def _list_outputs() -> list[dict[str, Any]]:
                     "%Y-%m-%d %H:%M:%S"
                 ),
                 "size_kb": round(stat.st_size / 1024, 1),
+                "current_node_label": current_node_label,
             }
         )
     return results
@@ -122,8 +135,8 @@ def _pipeline_status(data: dict) -> list[dict]:
     nodes = [
         ("extract_criteria",     "Extract Criteria",     "criteria" in data),
         ("collect_constraints",  "Collect Constraints",  "target_moisture_percent" in data),
-        ("deep_search",          "Web Deep Search",      "deep_search_response" in data and data["deep_search_response"]),
         ("vector_search",        "Vector Search",        "local_search_response" in data and data["local_search_response"]),
+        ("deep_search",          "Web Deep Search",      "deep_search_response" in data and data["deep_search_response"]),
         ("insight_merger",       "Insight Merger",       "merged_response" in data and data["merged_response"]),
         ("resolver",             "Ingredient Resolver",  "resolved_ingredients" in data and data["resolved_ingredients"]),
         ("constraint_annotator", "Constraint Annotator", "resolved_ingredients" in data),
@@ -155,6 +168,8 @@ async def report(request: Request, filename: str):
             "traceback": raw.get("traceback"),
             "next": raw.get("next") or [],
             "thread_id": raw.get("thread_id"),
+            "status": raw.get("status"),
+            "current_node_label": raw.get("current_node_label"),
         }
     else:
         data = raw
@@ -183,6 +198,23 @@ async def raw_json(filename: str):
 # ---------------------------------------------------------------------------
 
 
+def _write_stub_checkpoint(thread_id: str, brief: str | None) -> None:
+    """Write an empty checkpoint file immediately so the run appears on the dashboard."""
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = OUTPUTS_DIR / f"powder_blend_checkpoint_{thread_id}.json"
+    payload = {
+        "thread_id": thread_id,
+        "timestamp": datetime.now().isoformat(),
+        "brief": brief,
+        "status": "running",
+        "next": [],
+        "error": None,
+        "traceback": "",
+        "state": {},
+    }
+    path.write_text(json.dumps(payload, indent=2))
+
+
 @app.post("/api/run")
 async def api_run(request: Request):
     body = await request.json()
@@ -190,6 +222,7 @@ async def api_run(request: Request):
 
     thread_id = f"run-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
     job_id = _register_job(thread_id)
+    _write_stub_checkpoint(thread_id, brief)
 
     async def _task() -> None:
         try:
@@ -197,6 +230,10 @@ async def api_run(request: Request):
             from workflows.run_powder_blend import run, _dump_result  # noqa: PLC0415
             state, tid = await asyncio.to_thread(run, brief, thread_id)
             _dump_result(state, tid)
+            # Remove the stub checkpoint — the result file is the canonical output
+            stub = OUTPUTS_DIR / f"powder_blend_checkpoint_{tid}.json"
+            if stub.exists():
+                stub.unlink(missing_ok=True)
             _complete_job(job_id, f"powder_blend_result_{tid}.json")
         except Exception as exc:
             _fail_job(job_id, str(exc))

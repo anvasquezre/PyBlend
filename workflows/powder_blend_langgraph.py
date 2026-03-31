@@ -17,14 +17,16 @@ services, and prints the optimizer payload returned by the graph.
 
 from __future__ import annotations
 
+import json
+import sys
+from datetime import datetime
 from pathlib import Path
 from typing import List, Optional
 
 from pydantic import BaseModel
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-# Add project root to sys.path for local imports
-import sys
+OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -34,6 +36,36 @@ def log_step(message: str) -> None:
     """Lightweight console logger for workflow progress."""
 
     print(f"[PowderBlendWorkflow] {message}")
+
+
+_NODE_LABELS: dict[str, str] = {
+    "extract_criteria":     "Extracting Criteria",
+    "collect_constraints":  "Collecting Constraints",
+    "deep_search":          "Web Deep Search",
+    "vector_search":        "Vector Search",
+    "insight_merger":       "Merging Insights",
+    "resolver":             "Resolving Ingredients",
+    "constraint_annotator": "Annotating Constraints",
+    "seed_recipe":          "Building Seed Recipe",
+    "optimizer":            "Optimizing Recipe",
+}
+
+
+def _update_progress(thread_id: str, node_name: str) -> None:
+    """Overwrite the running stub checkpoint with the current node name."""
+    stub = OUTPUTS_DIR / f"powder_blend_checkpoint_{thread_id}.json"
+    if not stub.exists():
+        return
+    try:
+        data = json.loads(stub.read_text())
+        if data.get("status") != "running":
+            return
+        data["current_node"] = node_name
+        data["current_node_label"] = _NODE_LABELS.get(node_name, node_name)
+        data["updated"] = datetime.now().isoformat()
+        stub.write_text(json.dumps(data, indent=2))
+    except Exception:
+        pass
 
 
 try:
@@ -47,9 +79,9 @@ from langchain_openai import ChatOpenAI
 
 from src.deepsearch.criteria_extraction import CriteriaExtractionService
 from src.deepsearch.ingredient_resolver_service import IngredientResolverService
-from src.deepsearch.resolver_agent import LangChainResolverAgent
 from src.deepsearch.insight_merger_service import InsightMergerService
 from src.deepsearch.local_service import LocalDeepSearch
+from src.deepsearch.resolver_agent import LangChainResolverAgent
 from src.deepsearch.seed_recipe_service import SeedRecipeRequest, SeedRecipeService
 from src.deepsearch.service import DeepSearch
 from src.models import (
@@ -125,7 +157,7 @@ def _default_criteria() -> OptimizationCriteria:
         ),
         cost_constraints=CostConstraints(max_cost_per_kg=80.0),
         objectives=OptimizationObjectives(
-            nutrition_weight=2.0,
+            nutrition_weight=5.0,
             cost_weight=1.0,
             flavor_weight=0.5,
         ),
@@ -189,6 +221,20 @@ def _normalize_zero_bounds(
     return min_value, max_value
 
 
+def _rebuild_mandatory_constraints(
+    criteria: OptimizationCriteria, ingredient_ids: List[str]
+) -> OptimizationCriteria:
+    ingredient_constraints = criteria.ingredient_constraints
+    mandatory = [
+        MandatoryIngredient(ingredient_id=ingredient_id)
+        for ingredient_id in ingredient_ids
+    ]
+    updated_constraints = ingredient_constraints.model_copy(
+        update={"mandatory_ingredient_ids": mandatory}
+    )
+    return criteria.model_copy(update={"ingredient_constraints": updated_constraints})
+
+
 def constraint_annotator_node(state: PowderBlendState) -> PowderBlendState:
     """Attach the resolver-derived bounds to the optimization criteria."""
 
@@ -233,9 +279,11 @@ def constraint_annotator_node(state: PowderBlendState) -> PowderBlendState:
         f"(original [{orig.min_ingredients}, {orig.max_ingredients}])"
     )
     for item in mandatory:
+        min_label = "n/a" if item.min_quantity_g is None else f"{item.min_quantity_g:.2f}"
+        max_label = "n/a" if item.max_quantity_g is None else f"{item.max_quantity_g:.2f}"
         log_step(
-            " • %s -> min %.2f g / max %.2f g"
-            % (item.ingredient_id, item.min_quantity_g or 0.0, item.max_quantity_g or 0.0)
+            " • %s -> min %s g / max %s g"
+            % (item.ingredient_id, min_label, max_label)
         )
     return {"criteria": updated_criteria}
 
@@ -245,18 +293,49 @@ def optimizer_node(state: PowderBlendState) -> PowderBlendState:
 
     criteria = state.criteria
     ingredient_ids = [ing.id for ing in state.resolved_ingredients or []]
+    log_step(
+        "Optimizer starting: %d ingredient(s), base_recipe=%s"
+        % (len(ingredient_ids), "yes" if state.base_recipe else "no")
+    )
+    base_recipe_payload = state.base_recipe
+    base_recipe = _coerce_recipe(base_recipe_payload) if base_recipe_payload else None
+    if base_recipe is not None:
+        base_ids = [ri.ingredient.id for ri in base_recipe.ingredients]
+        criteria = _rebuild_mandatory_constraints(criteria, base_ids)
+        log_step("Optimizer refreshed mandatory ingredient list from base recipe")
+        log_step(
+            "Optimizer using base recipe with total %.1f g"
+            % base_recipe.get_total_weight_g()
+        )
+    elif ingredient_ids:
+        criteria = _rebuild_mandatory_constraints(criteria, ingredient_ids)
+        log_step("Optimizer refreshed mandatory ingredient list from resolved IDs")
+    log_step(
+        "Optimizer mandatory ids: %s"
+        % (
+            ", ".join(
+                [
+                    item.ingredient_id
+                    if isinstance(item, MandatoryIngredient)
+                    else str(item)
+                    for item in criteria.ingredient_constraints.mandatory_ingredient_ids
+                ]
+            )
+        )
+    )
     optimizer = RecipeOptimizerDehydratedFixed(
         ingredient_repository=INGREDIENT_REPOSITORY,
         criteria=criteria,
         target_moisture_percent=state.target_moisture_percent,
     )
-
-    base_recipe_payload = state.base_recipe
-    base_recipe = _coerce_recipe(base_recipe_payload) if base_recipe_payload else None
-    optimization_result: OptimizationResult = optimizer.optimize(
-        base_recipe=base_recipe,
-        ingredient_ids=None if base_recipe is not None else ingredient_ids,
-    )
+    try:
+        optimization_result: OptimizationResult = optimizer.optimize(
+            base_recipe=base_recipe,
+            ingredient_ids=None if base_recipe is not None else ingredient_ids,
+        )
+    except Exception as exc:
+        log_step(f"Optimizer failed: {exc}")
+        raise
 
     log_step("Optimizer completed dehydrated fixed-ingredient run")
     best_recipe = optimization_result.optimized_recipes[0]
@@ -284,6 +363,22 @@ def build_powder_blend_graph(
     seed_recipe_service: SeedRecipeService,
 ) -> StateGraph:
     """Compose the StateGraph with all workflow nodes wired together."""
+
+    def _wrap_node(name: str, fn):
+        from langchain_core.runnables import RunnableConfig  # noqa: PLC0415
+
+        def _wrapped(state: PowderBlendState, config: RunnableConfig) -> PowderBlendState:
+            thread_id = (config or {}).get("configurable", {}).get("thread_id", "")
+            if thread_id:
+                _update_progress(thread_id, name)
+            log_step(f"→ {_NODE_LABELS.get(name, name)}")
+            try:
+                return fn(state)
+            except Exception as exc:
+                log_step(f"Node '{name}' failed: {exc}")
+                raise
+
+        return _wrapped
 
     def extract_criteria_node(state: PowderBlendState) -> PowderBlendState:
         """Delegate criteria extraction to CriteriaExtractionService."""
@@ -342,8 +437,22 @@ def build_powder_blend_graph(
         merged = state.merged_response
         candidate_names = [idea.name for idea in merged.ingredients] if merged else []
         resolved = resolver_service.resolve(candidate_names)
-        log_step(f"IngredientResolverService resolved {len(resolved)} ingredients")
-        return {"resolved_ingredients": resolved}
+        filtered: List[Ingredient] = []
+        for ingredient in resolved:
+            water_g = ingredient.nutritional_profile.macronutrients.water_g
+            solids_g = 100.0 - water_g
+            if solids_g <= 0:
+                log_step(
+                    "Skipping ingredient with zero solids: %s (%s) water_g=%.2f"
+                    % (ingredient.name, ingredient.id, water_g)
+                )
+                continue
+            filtered.append(ingredient)
+        log_step(
+            "IngredientResolverService resolved %d ingredient(s); %d kept after solids filter"
+            % (len(resolved), len(filtered))
+        )
+        return {"resolved_ingredients": filtered}
 
     def seed_recipe_node(state: PowderBlendState) -> PowderBlendState:
         """Propose an initial raw recipe via SeedRecipeService."""
@@ -357,8 +466,42 @@ def build_powder_blend_graph(
         if criteria is None:
             log_step("Seed recipe skipped: criteria not available")
             return {}
-        request = SeedRecipeRequest(ingredients=resolved, criteria=criteria)
-        result = seed_recipe_service.generate(request)
+        def _format_ingredient_description(idea) -> str:
+            return (
+                "name=\"%s\"; description=\"%s\"; feasibility_score=\"%s\"; "
+                "functional_roles=\"%s\"; nutritional_highlights=\"%s\"; sourcing_notes=\"%s\""
+                % (
+                    idea.name or "",
+                    idea.description or "",
+                    idea.feasibility_score if idea.feasibility_score is not None else "",
+                    ", ".join(idea.functional_roles or []),
+                    ", ".join(idea.nutritional_highlights or []),
+                    idea.sourcing_notes or "",
+                )
+            )
+
+        descriptions = {}
+        if state.merged_response and state.merged_response.ingredients:
+            for idea in state.merged_response.ingredients:
+                descriptions[idea.name.strip().lower()] = _format_ingredient_description(idea)
+
+        ingredient_descriptions = {
+            ing.id: descriptions.get(ing.name.strip().lower(), "")
+            for ing in resolved
+        }
+
+        request = SeedRecipeRequest(
+            ingredients=resolved,
+            criteria=criteria,
+            query=state.criteria_prompt,
+            insights=state.merged_response.insights if state.merged_response else None,
+            ingredient_descriptions=ingredient_descriptions,
+        )
+        try:
+            result = seed_recipe_service.generate(request)
+        except Exception as exc:
+            log_step(f"Seed recipe generation failed: {exc}")
+            raise
 
         log_step(
             f"Seed recipe assembled with {len(result.base_recipe.ingredients)} ingredients"
@@ -382,22 +525,21 @@ def build_powder_blend_graph(
         }
 
     graph = StateGraph(PowderBlendState)
-    graph.add_node("extract_criteria", extract_criteria_node)
-    graph.add_node("collect_constraints", collect_constraints_node)
-    graph.add_node("deep_search", deep_search_node)
-    graph.add_node("vector_search", vector_search_node)
-    graph.add_node("insight_merger", insight_merger_node)
-    graph.add_node("resolver", resolver_node)
-    graph.add_node("constraint_annotator", constraint_annotator_node)
-    graph.add_node("seed_recipe", seed_recipe_node)
-    graph.add_node("optimizer", optimizer_node)
+    graph.add_node("extract_criteria", _wrap_node("extract_criteria", extract_criteria_node))
+    graph.add_node("collect_constraints", _wrap_node("collect_constraints", collect_constraints_node))
+    graph.add_node("deep_search", _wrap_node("deep_search", deep_search_node))
+    graph.add_node("vector_search", _wrap_node("vector_search", vector_search_node))
+    graph.add_node("insight_merger", _wrap_node("insight_merger", insight_merger_node))
+    graph.add_node("resolver", _wrap_node("resolver", resolver_node))
+    graph.add_node("constraint_annotator", _wrap_node("constraint_annotator", constraint_annotator_node))
+    graph.add_node("seed_recipe", _wrap_node("seed_recipe", seed_recipe_node))
+    graph.add_node("optimizer", _wrap_node("optimizer", optimizer_node))
 
     graph.add_edge(START, "extract_criteria")
     graph.add_edge("extract_criteria", "collect_constraints")
-    graph.add_edge("collect_constraints", "deep_search")
     graph.add_edge("collect_constraints", "vector_search")
+    graph.add_edge("vector_search", "deep_search")
     graph.add_edge("deep_search", "insight_merger")
-    graph.add_edge("vector_search", "insight_merger")
     graph.add_edge("insight_merger", "resolver")
     graph.add_edge("resolver", "constraint_annotator")
     graph.add_edge("constraint_annotator", "seed_recipe")

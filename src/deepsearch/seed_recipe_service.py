@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
@@ -25,6 +25,8 @@ _SEED_RECIPE_PROMPT = ChatPromptTemplate.from_messages(
         (
             "human",
             (
+                "Query context: {query}\n"
+                "Merger insights: {insights}\n"
                 "Target total weight: {target_recipe_weight_g} g.\n"
                 "Ingredients (id, name, min_g, max_g):\n{ingredient_bounds}"
             ),
@@ -71,6 +73,9 @@ class SeedRecipeRequest(BaseModel):
 
     ingredients: List[Ingredient]
     criteria: OptimizationCriteria
+    query: Optional[str] = None
+    insights: Optional[List[str]] = None
+    ingredient_descriptions: Optional[Dict[str, str]] = None
 
 
 class SeedRecipeDecision(BaseModel):
@@ -96,6 +101,7 @@ class SeedRecipeMetadata(BaseModel):
     total_weight_g: float
     method: str
     decisions: List[SeedRecipeDecision]
+    insights: Optional[List[str]] = None
 
 
 class SeedRecipeResult(BaseModel):
@@ -128,7 +134,13 @@ class SeedRecipeService:
 
         bounds = self._build_bounds(request.ingredients, request.criteria)
         target_weight = request.criteria.target_recipe_weight_g
-        proposal = self._propose_quantities(bounds, target_weight)
+        proposal = self._propose_quantities(
+            bounds,
+            target_weight,
+            request.query,
+            request.insights,
+            request.ingredient_descriptions,
+        )
 
         quantities = {item.ingredient_id: item.quantity_g for item in proposal.items}
         decisions: List[SeedRecipeDecision] = []
@@ -142,6 +154,11 @@ class SeedRecipeService:
                 bound,
                 fallback_source="llm" if used_llm else "fallback",
             )
+            description = None
+            if request.ingredient_descriptions:
+                description = request.ingredient_descriptions.get(bound.ingredient_id)
+            if description:
+                note = f"{note}; {description}" if note else description
             decisions.append(
                 SeedRecipeDecision(
                     ingredient_id=bound.ingredient_id,
@@ -173,21 +190,43 @@ class SeedRecipeService:
             total_weight_g=base_recipe.get_total_weight_g(),
             method="llm" if used_llm else "fallback",
             decisions=decisions,
+            insights=request.insights,
         )
         return SeedRecipeResult(base_recipe=base_recipe, metadata=metadata)
 
     def _propose_quantities(
-        self, bounds: List[SeedRecipeIngredientBound], target_weight: float
+        self,
+        bounds: List[SeedRecipeIngredientBound],
+        target_weight: float,
+        query: Optional[str],
+        insights: Optional[List[str]],
+        ingredient_descriptions: Optional[Dict[str, str]],
     ) -> SeedRecipeProposal:
         if not bounds:
             return SeedRecipeProposal(items=[])
-        formatted = "\n".join(
-            f"- {b.ingredient_id} | {b.name} | {b.min_quantity_g:.2f} | {b.max_quantity_g:.2f}"
-            for b in bounds
-        )
+        formatted_lines = []
+        for b in bounds:
+            description = None
+            if ingredient_descriptions:
+                description = ingredient_descriptions.get(b.ingredient_id)
+            description_label = description if description else "(no description)"
+            formatted_lines.append(
+                "- %s | %s | %s | min %.2f | max %.2f"
+                % (
+                    b.ingredient_id,
+                    b.name,
+                    description_label,
+                    b.min_quantity_g,
+                    b.max_quantity_g,
+                )
+            )
+        formatted = "\n".join(formatted_lines)
+        insights_text = "; ".join(insights or [])
         try:
             return self._chain.invoke(
                 {
+                    "query": query or "(none)",
+                    "insights": insights_text or "(none)",
                     "ingredient_bounds": formatted,
                     "target_recipe_weight_g": f"{target_weight:.2f}",
                 }

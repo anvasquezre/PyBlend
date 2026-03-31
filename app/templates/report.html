@@ -22,9 +22,20 @@
 <div class="fade-in mb-8">
   <div class="bg-gradient-to-br from-emerald-700 to-teal-800 rounded-2xl px-7 py-6 text-white shadow-lg">
     <p class="text-emerald-200 text-xs font-semibold uppercase tracking-widest mb-1">R&D Brief</p>
-    <h1 class="text-xl font-bold leading-snug mb-3">
-      {{ data.get("criteria_prompt") or "Dehydrated Powder Blend" }}
-    </h1>
+    {% set brief_text = data.get("criteria_prompt") or meta.get("brief") or "Dehydrated Powder Blend" %}
+    {% if brief_text | length > 120 %}
+    <details class="mb-3 group">
+      <summary class="cursor-pointer list-none flex items-start gap-2">
+        <span class="text-xl font-bold leading-snug flex-1 line-clamp-2">{{ brief_text }}</span>
+        <svg class="w-4 h-4 mt-1.5 shrink-0 opacity-70 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </summary>
+      <p class="mt-2 text-sm text-emerald-100 leading-relaxed">{{ brief_text }}</p>
+    </details>
+    {% else %}
+    <h1 class="text-xl font-bold leading-snug mb-3">{{ brief_text }}</h1>
+    {% endif %}
     <div class="flex flex-wrap gap-3 text-sm">
       {% if criteria %}
         {% set nt = criteria.get("nutritional_targets") or {} %}
@@ -50,6 +61,33 @@
     </div>
   </div>
 </div>
+
+<!-- ── Running Banner ────────────────────────────────────────────────── -->
+{% if meta.get("status") == "running" %}
+<div class="fade-in mb-6">
+  <div class="bg-blue-50 border border-blue-200 rounded-xl px-5 py-4 flex items-center gap-4">
+    <svg class="animate-spin w-5 h-5 text-blue-500 shrink-0" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+    </svg>
+    <div class="flex-1 min-w-0">
+      <p class="text-sm font-semibold text-blue-800">
+        Workflow running
+        {% if meta.get("current_node_label") %}
+        — <span class="font-normal">{{ meta.current_node_label }}…</span>
+        {% endif %}
+      </p>
+      {% if meta.get("brief") %}
+      <p class="text-xs text-blue-600 mt-0.5 truncate">{{ meta.brief }}</p>
+      {% endif %}
+    </div>
+    <button onclick="location.reload()"
+            class="shrink-0 text-xs text-blue-600 hover:text-blue-800 underline">
+      Refresh
+    </button>
+  </div>
+</div>
+{% endif %}
 
 <!-- ── Error Banner (checkpoints only) ───────────────────────────────── -->
 {% if meta.get("error") %}
@@ -563,6 +601,13 @@
 
   </div>
 
+  <!-- Constraints vs Result chart -->
+  {% set nt = criteria.get("nutritional_targets") or {} %}
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Constraints vs Result <span class="font-normal">(per 100g)</span></p>
+    <canvas id="constraintChart" class="max-h-56"></canvas>
+  </div>
+
   <!-- Raw recipe -->
   {% if raw_recipe %}
   {% set raw_ings = raw_recipe.get("ingredients") or [] %}
@@ -625,6 +670,106 @@
       scales: {
         y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8' } },
         x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11 } } }
+      }
+    }
+  });
+
+  const constraintCtx = document.getElementById('constraintChart')?.getContext('2d');
+  if (!constraintCtx) return;
+  const minBounds = [
+    {{ nt.get("min_protein_g") if nt.get("min_protein_g") is not none else "0" }},
+    {{ nt.get("min_fat_g") if nt.get("min_fat_g") is not none else "0" }},
+    {{ nt.get("min_carbohydrate_g") if nt.get("min_carbohydrate_g") is not none else "0" }},
+    {{ nt.get("min_fiber_g") if nt.get("min_fiber_g") is not none else "0" }},
+    {{ nt.get("min_water_g") if nt.get("min_water_g") is not none else "0" }},
+  ];
+  const maxBounds = [
+    {{ nt.get("max_protein_g") if nt.get("max_protein_g") is not none else "100" }},
+    {{ nt.get("max_fat_g") if nt.get("max_fat_g") is not none else "100" }},
+    {{ nt.get("max_carbohydrate_g") if nt.get("max_carbohydrate_g") is not none else "100" }},
+    {{ nt.get("max_fiber_g") if nt.get("max_fiber_g") is not none else "100" }},
+    {{ nt.get("max_water_g") if nt.get("max_water_g") is not none else "100" }},
+  ];
+
+  const rangeBase = minBounds.map(v => v == null ? null : v);
+  const rangeSpan = maxBounds.map((v, i) => {
+    if (v == null) return null;
+    const base = minBounds[i] ?? 0;
+    return Math.max(0, v - base);
+  });
+  const minPoints = labels.map((label, i) => {
+    const v = minBounds[i];
+    return v == null ? null : { x: v, y: label };
+  }).filter(Boolean);
+  const maxPoints = labels.map((label, i) => {
+    const v = maxBounds[i];
+    return v == null ? null : { x: v, y: label };
+  }).filter(Boolean);
+  const achievedPoints = labels.map((label, i) => ({
+    x: per100[i],
+    y: label,
+  }));
+
+  new Chart(constraintCtx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Min Offset',
+          data: rangeBase,
+          backgroundColor: 'rgba(148,163,184,0.0)',
+          borderColor: 'rgba(148,163,184,0.0)',
+          borderRadius: 8,
+          borderSkipped: false,
+          stack: 'range',
+        },
+        {
+          label: 'Range',
+          data: rangeSpan,
+          backgroundColor: 'rgba(16,185,129,0.25)',
+          borderRadius: 8,
+          borderSkipped: false,
+          stack: 'range',
+        },
+        {
+          type: 'scatter',
+          label: 'Min',
+          data: minPoints,
+          backgroundColor: '#f59e0b',
+          borderColor: '#f59e0b',
+          pointRadius: 4,
+          pointHoverRadius: 5,
+          pointStyle: 'line',
+        },
+        {
+          type: 'scatter',
+          label: 'Max',
+          data: maxPoints,
+          backgroundColor: '#ef4444',
+          borderColor: '#ef4444',
+          pointRadius: 4,
+          pointHoverRadius: 5,
+          pointStyle: 'line',
+        },
+        {
+          type: 'scatter',
+          label: 'Achieved',
+          data: achievedPoints,
+          backgroundColor: '#0f766e',
+          borderColor: '#0f766e',
+          pointRadius: 4,
+          pointHoverRadius: 5,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      indexAxis: 'y',
+      plugins: { legend: { position: 'bottom' } },
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8' } },
+        y: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11 } } }
       }
     }
   });

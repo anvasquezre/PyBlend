@@ -213,7 +213,7 @@ class OptimizationObjectives(BaseModel):
     model_config = ConfigDict(frozen=False)
 
     nutrition_weight: float = Field(
-        1.0, ge=0, description="Weight for nutritional objectives"
+        5.0, ge=0, description="Weight for nutritional objectives"
     )
     cost_weight: float = Field(1.0, ge=0, description="Weight for cost objectives")
     flavor_weight: float = Field(

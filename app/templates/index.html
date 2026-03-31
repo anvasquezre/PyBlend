@@ -9,6 +9,17 @@
       <h1 class="text-2xl font-bold text-slate-800 mb-1">Run Dashboard</h1>
       <p class="text-slate-500 text-sm">All workflow outputs in <code class="bg-slate-100 px-1 rounded">outputs/</code></p>
     </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-slate-400">Last refresh: <span id="refresh-ts"></span></span>
+      <button id="refresh-btn"
+              class="flex items-center gap-1.5 text-xs text-slate-500 hover:text-emerald-600 border border-slate-200 hover:border-emerald-300 rounded-lg px-3 py-1.5 transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
   </div>
 
   <!-- ── New Run Panel ──────────────────────────────────────────────── -->
@@ -38,25 +49,9 @@
       </button>
     </div>
 
-    <!-- Status -->
-    <div x-show="status" x-cloak class="mt-3">
-      <div x-show="jobStatus === 'running'" class="flex items-center gap-2 text-sm text-slate-500">
-        <svg class="animate-spin w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-        </svg>
-        <span x-text="status"></span>
-      </div>
-      <div x-show="jobStatus === 'completed'" class="flex items-center gap-2 text-sm text-emerald-700">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-        </svg>
-        <span>Done! </span>
-        <a :href="'/report/' + resultFile" class="font-medium underline hover:text-emerald-600">View result →</a>
-      </div>
-      <div x-show="jobStatus === 'failed'" class="text-sm text-red-600">
-        <span>Failed: </span><span x-text="status" class="font-mono"></span>
-      </div>
+    <!-- Error (submit failure only) -->
+    <div x-show="status" x-cloak class="mt-3 text-sm text-red-600">
+      Failed to submit: <span x-text="status" class="font-mono"></span>
     </div>
   </div>
 
@@ -74,6 +69,13 @@
               d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
+        {% elif f.kind == "running" %}
+        <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-500 shrink-0">
+          <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+          </svg>
+        </div>
         {% else %}
         <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,12 +86,19 @@
         {% endif %}
         <div>
           <p class="font-medium text-slate-800 group-hover:text-emerald-700 transition-colors">{{ f.filename }}</p>
-          <p class="text-xs text-slate-400 mt-0.5">{{ f.timestamp }} · {{ f.size_kb }} KB</p>
+          <p class="text-xs text-slate-400 mt-0.5">
+            {{ f.timestamp }} · {{ f.size_kb }} KB
+            {% if f.current_node_label %}
+            · <span class="text-blue-500">{{ f.current_node_label }}…</span>
+            {% endif %}
+          </p>
         </div>
       </div>
       <div class="flex items-center gap-3">
         <span class="text-xs font-medium px-2 py-0.5 rounded-full
-          {% if f.kind == 'result' %}bg-emerald-100 text-emerald-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+          {% if f.kind == 'result' %}bg-emerald-100 text-emerald-700
+          {% elif f.kind == 'running' %}bg-blue-100 text-blue-700
+          {% else %}bg-amber-100 text-amber-700{% endif %}">
           {{ f.kind }}
         </span>
         <svg class="w-4 h-4 text-slate-300 group-hover:text-emerald-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,18 +124,12 @@ function newRunPanel() {
   return {
     brief: '',
     running: false,
-    jobId: null,
-    jobStatus: '',
     status: '',
-    resultFile: null,
-    _poll: null,
 
     async startRun() {
       if (!this.brief.trim() || this.running) return;
       this.running = true;
       this.status = 'Submitting…';
-      this.jobStatus = 'running';
-      this.resultFile = null;
 
       try {
         const resp = await fetch('/api/run', {
@@ -134,10 +137,10 @@ function newRunPanel() {
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({brief: this.brief.trim()}),
         });
-        const data = await resp.json();
-        this.jobId = data.job_id;
-        this.status = 'Workflow running…';
-        this._startPolling();
+        if (!resp.ok) throw new Error(await resp.text());
+        // Stub checkpoint already written — reload so the card appears and
+        // the auto-reload loop takes over.
+        location.reload();
       } catch (e) {
         this.jobStatus = 'failed';
         this.status = e.message;
@@ -145,26 +148,28 @@ function newRunPanel() {
       }
     },
 
-    _startPolling() {
-      this._poll = setInterval(async () => {
-        try {
-          const resp = await fetch(`/api/job/${this.jobId}`);
-          const job = await resp.json();
-          this.jobStatus = job.status;
-          if (job.status === 'completed') {
-            clearInterval(this._poll);
-            this.running = false;
-            this.resultFile = job.result_file;
-            this.status = 'completed';
-          } else if (job.status === 'failed') {
-            clearInterval(this._poll);
-            this.running = false;
-            this.status = job.error || 'Unknown error';
-          }
-        } catch (_) {}
-      }, 2500);
-    },
   };
 }
+
+// Auto-reload while any running job exists on the page.
+(function () {
+  const hasRunning = {{ (files | selectattr('kind', 'equalto', 'running') | list | length > 0) | tojson }};
+  const btn = document.getElementById('refresh-btn');
+  const ts  = document.getElementById('refresh-ts');
+
+  function updateTimestamp() {
+    if (ts) ts.textContent = new Date().toLocaleTimeString();
+  }
+
+  updateTimestamp();
+
+  if (btn) {
+    btn.addEventListener('click', () => location.reload());
+  }
+
+  if (hasRunning) {
+    setInterval(() => location.reload(), 60000);
+  }
+})();
 </script>
 {% endblock %}

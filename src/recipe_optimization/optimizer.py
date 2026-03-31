@@ -241,6 +241,7 @@ class RecipeOptimizer:
         """Initialize random population of recipes"""
         population = []
         constraints = self.criteria.ingredient_constraints
+        min_positive = self._min_positive_quantity()
 
         # Get mandatory ingredient IDs and their quantity constraints
         mandatory_ids = self._get_mandatory_ingredient_ids()
@@ -289,6 +290,7 @@ class RecipeOptimizer:
                     min_q = constraints.min_quantity_g
                     max_q = constraints.max_quantity_g
 
+                min_q, max_q = self._normalize_bounds(min_q, max_q, min_positive)
                 quantity = random.uniform(min_q, max_q)
                 recipe_ingredients.append(
                     RecipeIngredient(ingredient=ingredient, quantity_g=quantity)
@@ -404,6 +406,7 @@ class RecipeOptimizer:
         constraints = self.criteria.ingredient_constraints
         mandatory_ids = self._get_mandatory_ingredient_ids()
         mandatory_qty_constraints = self._get_mandatory_ingredient_constraints()
+        min_positive = self._min_positive_quantity()
 
         # Uniform crossover: randomly select ingredients from both parents
         p1_ingredients = {ri.ingredient.id: ri for ri in parent1.ingredients}
@@ -443,6 +446,9 @@ class RecipeOptimizer:
                     else:
                         min_q = constraints.min_quantity_g
                         max_q = constraints.max_quantity_g
+                    min_q, max_q = self._normalize_bounds(
+                        min_q, max_q, min_positive
+                    )
                     quantity = random.uniform(min_q, max_q)
                     ri = RecipeIngredient(ingredient=ing, quantity_g=quantity)
                 else:
@@ -512,9 +518,12 @@ class RecipeOptimizer:
             num_to_add = constraints.min_ingredients - len(child_ingredients)
             if len(available) >= num_to_add:
                 for ingredient in random.sample(available, num_to_add):
-                    quantity = random.uniform(
-                        constraints.min_quantity_g, constraints.max_quantity_g
+                    min_q, max_q = self._normalize_bounds(
+                        constraints.min_quantity_g,
+                        constraints.max_quantity_g,
+                        min_positive,
                     )
+                    quantity = random.uniform(min_q, max_q)
                     child_ingredients.append(
                         RecipeIngredient(ingredient=ingredient, quantity_g=quantity)
                     )
@@ -549,6 +558,7 @@ class RecipeOptimizer:
         """Apply mutation to a recipe, preserving mandatory ingredients"""
         constraints = self.criteria.ingredient_constraints
         mandatory_ids = self._get_mandatory_ingredient_ids()
+        min_positive = self._min_positive_quantity()
         mutation_type = random.choice(["add", "remove", "quantity", "replace"])
 
         ingredients = list(recipe.ingredients)
@@ -563,9 +573,12 @@ class RecipeOptimizer:
             ]
             if available:
                 new_ingredient = random.choice(available)
-                quantity = random.uniform(
-                    constraints.min_quantity_g, constraints.max_quantity_g
+                min_q, max_q = self._normalize_bounds(
+                    constraints.min_quantity_g,
+                    constraints.max_quantity_g,
+                    min_positive,
                 )
+                quantity = random.uniform(min_q, max_q)
                 ingredients.append(
                     RecipeIngredient(ingredient=new_ingredient, quantity_g=quantity)
                 )
@@ -592,8 +605,11 @@ class RecipeOptimizer:
                 idx = ingredients.index(ri_to_modify)
 
                 # Use global constraints for non-mandatory ingredients
-                min_q = constraints.min_quantity_g
-                max_q = constraints.max_quantity_g
+                min_q, max_q = self._normalize_bounds(
+                    constraints.min_quantity_g,
+                    constraints.max_quantity_g,
+                    min_positive,
+                )
 
                 # Gaussian perturbation
                 current_qty = ri_to_modify.quantity_g
@@ -622,9 +638,12 @@ class RecipeOptimizer:
                 ]
                 if available:
                     new_ingredient = random.choice(available)
-                    quantity = random.uniform(
-                        constraints.min_quantity_g, constraints.max_quantity_g
+                    min_q, max_q = self._normalize_bounds(
+                        constraints.min_quantity_g,
+                        constraints.max_quantity_g,
+                        min_positive,
                     )
+                    quantity = random.uniform(min_q, max_q)
                     ingredients[idx] = RecipeIngredient(
                         ingredient=new_ingredient, quantity_g=quantity
                     )
@@ -666,6 +685,18 @@ class RecipeOptimizer:
         except Exception:
             # If optimization fails, return original recipe
             return recipe
+
+    @staticmethod
+    def _min_positive_quantity() -> float:
+        return 1e-6
+
+    @staticmethod
+    def _normalize_bounds(
+        lower: float, upper: float, min_positive: float
+    ) -> Tuple[float, float]:
+        lower = max(lower, min_positive)
+        upper = max(upper, lower)
+        return lower, upper
 
     def _select_best_recipes(
         self, population: List[Recipe], fitness_scores: List[RecipeScore]
@@ -907,12 +938,14 @@ class RecipeOptimizerFixed:
         """Create a baseline recipe using midpoint quantities within constraints."""
         constraints = self.criteria.ingredient_constraints
         quantity_constraints = self._get_mandatory_quantity_constraints()
+        min_positive = self._min_positive_quantity()
 
         recipe_ingredients: List[RecipeIngredient] = []
         for ingredient in ingredients:
             lower, upper = self._resolve_quantity_bounds(
                 ingredient.id, quantity_constraints, constraints.min_quantity_g, constraints.max_quantity_g
             )
+            lower, upper = self._normalize_bounds(lower, upper, min_positive)
             default_quantity = (lower + upper) / 2.0
             recipe_ingredients.append(
                 RecipeIngredient(ingredient=ingredient, quantity_g=default_quantity)
@@ -1002,6 +1035,18 @@ class RecipeOptimizerFixed:
                 f"Invalid quantity bounds for ingredient '{ingredient_id}': {lower} > {upper}"
             )
 
+        return lower, upper
+
+    @staticmethod
+    def _min_positive_quantity() -> float:
+        return 1e-6
+
+    @staticmethod
+    def _normalize_bounds(
+        lower: float, upper: float, min_positive: float
+    ) -> Tuple[float, float]:
+        lower = max(lower, min_positive)
+        upper = max(upper, lower)
         return lower, upper
 
 

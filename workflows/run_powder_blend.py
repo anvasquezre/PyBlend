@@ -2,8 +2,7 @@
 
 Executes the full graph:
   START → extract_criteria → collect_constraints
-        → deep_search ┐
-        → vector_search ┘ → insight_merger → resolver
+        → vector_search → deep_search → insight_merger → resolver
         → constraint_annotator → seed_recipe → optimizer → END
 
 Usage
@@ -91,32 +90,30 @@ def _latest_checkpoint() -> Path:
 #
 # Maps frozenset(next_nodes) → ordered list of as_node values to inject via
 # update_state() before calling invoke(None, config).
-# The fan-in case (insight_merger) requires two injections — one per branch.
 # ---------------------------------------------------------------------------
 
 RESUME_INJECTIONS: dict[frozenset, list[str]] = {
-    frozenset({"extract_criteria"}): [],  # nothing done; re-run from scratch
-    frozenset({"collect_constraints"}): ["extract_criteria"],
-    frozenset({"deep_search", "vector_search"}): ["collect_constraints"],
-    frozenset({"insight_merger"}): ["deep_search", "vector_search"],
-    frozenset({"resolver"}): ["insight_merger"],
+    frozenset({"extract_criteria"}):     [],                       # re-run from scratch
+    frozenset({"collect_constraints"}):  ["extract_criteria"],
+    frozenset({"vector_search"}):        ["collect_constraints"],
+    frozenset({"deep_search"}):          ["vector_search"],
+    frozenset({"insight_merger"}):       ["deep_search"],
+    frozenset({"resolver"}):             ["insight_merger"],
     frozenset({"constraint_annotator"}): ["resolver"],
-    frozenset({"seed_recipe"}): ["constraint_annotator"],
-    frozenset({"optimizer"}): ["seed_recipe"],
+    frozenset({"seed_recipe"}):          ["constraint_annotator"],
+    frozenset({"optimizer"}):            ["seed_recipe"],
 }
 
-# Maps a single node name to its frozenset key in RESUME_INJECTIONS.
-# Both fan-out branches map to the same key (they always run together).
 NODE_TO_RESUME_KEY: dict[str, frozenset] = {
-    "extract_criteria":    frozenset({"extract_criteria"}),
-    "collect_constraints": frozenset({"collect_constraints"}),
-    "deep_search":         frozenset({"deep_search", "vector_search"}),
-    "vector_search":       frozenset({"deep_search", "vector_search"}),
-    "insight_merger":      frozenset({"insight_merger"}),
-    "resolver":            frozenset({"resolver"}),
+    "extract_criteria":     frozenset({"extract_criteria"}),
+    "collect_constraints":  frozenset({"collect_constraints"}),
+    "vector_search":        frozenset({"vector_search"}),
+    "deep_search":          frozenset({"deep_search"}),
+    "insight_merger":       frozenset({"insight_merger"}),
+    "resolver":             frozenset({"resolver"}),
     "constraint_annotator": frozenset({"constraint_annotator"}),
-    "seed_recipe":         frozenset({"seed_recipe"}),
-    "optimizer":           frozenset({"optimizer"}),
+    "seed_recipe":          frozenset({"seed_recipe"}),
+    "optimizer":            frozenset({"optimizer"}),
 }
 
 # Types stored directly as state channel values (nested models are handled by
@@ -278,6 +275,7 @@ def resume(
 
 def _serialize(obj: object) -> object:
     import math
+
     from pydantic import BaseModel
 
     if isinstance(obj, float):
