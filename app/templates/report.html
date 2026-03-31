@@ -1,0 +1,707 @@
+{% extends "base.html" %}
+
+{% block title %}Report — {{ filename }}{% endblock %}
+
+{% block breadcrumb %}
+  <a href="/" class="text-slate-500 text-sm hover:text-emerald-600">Dashboard</a>
+  <span class="text-slate-300 text-sm">/</span>
+  <span class="text-slate-600 text-sm font-medium truncate max-w-xs">{{ filename }}</span>
+{% endblock %}
+
+{% block content %}
+
+{% set criteria   = data.get("criteria") %}
+{% set ds_web     = data.get("deep_search_response") %}
+{% set ds_local   = data.get("local_search_response") %}
+{% set merged     = data.get("merged_response") %}
+{% set resolved   = data.get("resolved_ingredients") or [] %}
+{% set base_recipe= data.get("base_recipe") %}
+{% set opt_result = data.get("optimization_result") %}
+
+<!-- ── Hero ─────────────────────────────────────────────────────────── -->
+<div class="fade-in mb-8">
+  <div class="bg-gradient-to-br from-emerald-700 to-teal-800 rounded-2xl px-7 py-6 text-white shadow-lg">
+    <p class="text-emerald-200 text-xs font-semibold uppercase tracking-widest mb-1">R&D Brief</p>
+    <h1 class="text-xl font-bold leading-snug mb-3">
+      {{ data.get("criteria_prompt") or "Dehydrated Powder Blend" }}
+    </h1>
+    <div class="flex flex-wrap gap-3 text-sm">
+      {% if criteria %}
+        {% set nt = criteria.get("nutritional_targets") or {} %}
+        {% set ic = criteria.get("ingredient_constraints") or {} %}
+        {% set cc = criteria.get("cost_constraints") or {} %}
+        {% if nt.get("min_protein_g") is not none %}
+        <span class="bg-white/15 rounded-full px-3 py-0.5">
+          Protein {{ nt.min_protein_g | round(0) | int }}{% if nt.get("max_protein_g") is not none %}–{{ nt.max_protein_g | round(0) | int }}{% endif %} g/100g
+        </span>
+        {% endif %}
+        <span class="bg-white/15 rounded-full px-3 py-0.5">
+          {{ ic.get("min_ingredients") }}–{{ ic.get("max_ingredients") }} ingredients
+        </span>
+        {% if cc.get("max_cost_per_kg") %}
+        <span class="bg-white/15 rounded-full px-3 py-0.5">
+          ≤ ${{ cc.max_cost_per_kg | round(2) }}/kg
+        </span>
+        {% endif %}
+        <span class="bg-white/15 rounded-full px-3 py-0.5">
+          {{ data.get("target_moisture_percent") or 5 }}% moisture
+        </span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ── Error Banner (checkpoints only) ───────────────────────────────── -->
+{% if meta.get("error") %}
+<div class="fade-in mb-6">
+  <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+    <div class="flex items-start gap-3">
+      <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-red-700 mb-1">Run failed
+          {% if meta.next %}— pending: <span class="font-mono">{{ meta.next | join(", ") }}</span>{% endif %}
+        </p>
+        <p class="text-xs text-red-600 font-mono break-all">{{ meta.error }}</p>
+        {% if meta.get("traceback") %}
+        <details class="mt-2">
+          <summary class="text-xs text-red-500 cursor-pointer hover:text-red-700">Show traceback</summary>
+          <pre class="mt-2 text-xs text-red-600 bg-red-100 rounded p-3 overflow-x-auto whitespace-pre-wrap">{{ meta.traceback }}</pre>
+        </details>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Resume Panel (checkpoints only) ───────────────────────────────── -->
+{% if meta.get("error") is not none and meta %}
+<div x-data='resumePanel("{{ filename | e }}", {{ (meta.next or []) | tojson }})'
+     class="fade-in mb-6">
+  <div class="bg-white rounded-xl border border-amber-200 shadow-sm p-5">
+    <h2 class="text-xs font-semibold uppercase tracking-widest text-amber-600 mb-4">Resume Run</h2>
+
+    <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-end">
+      <!-- Node selector -->
+      <div class="flex-1">
+        <label class="block text-xs text-slate-500 mb-1.5 font-medium">Restart from node</label>
+        <select x-model="fromNode" :disabled="running"
+                class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:opacity-50 bg-white">
+          <option value="">Auto (checkpoint position)</option>
+          {% for n in resume_nodes %}
+          <option value="{{ n.id }}">{{ n.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Resume button -->
+      <button @click="doResume()" :disabled="running"
+              class="shrink-0 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors flex items-center gap-2">
+        <svg x-show="!running" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <svg x-show="running" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+        </svg>
+        <span x-text="running ? 'Running…' : 'Resume'"></span>
+      </button>
+    </div>
+
+    <!-- Status feedback -->
+    <div x-show="status" x-cloak class="mt-4 pt-4 border-t border-slate-100">
+      <div x-show="jobStatus === 'running'" class="flex items-center gap-2 text-sm text-slate-500">
+        <svg class="animate-spin w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+        </svg>
+        <span x-text="status"></span>
+      </div>
+      <div x-show="jobStatus === 'completed'" class="flex items-center gap-2 text-sm text-emerald-700 font-medium">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+        Run completed!
+        <a :href="'/report/' + resultFile" class="underline hover:text-emerald-600">View result →</a>
+      </div>
+      <div x-show="jobStatus === 'failed'" class="text-sm text-red-600">
+        Failed: <span x-text="errorMsg" class="font-mono"></span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Pipeline Status ────────────────────────────────────────────────── -->
+<div class="fade-in mb-8">
+  <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">Pipeline</h2>
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+    <div class="flex items-center gap-1 flex-wrap">
+      {% for node in pipeline %}
+      <div class="flex items-center gap-1">
+        <div class="flex flex-col items-center gap-1 group relative" title="{{ node.label }}">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold
+            {% if node.done %}bg-emerald-500 text-white
+            {% elif node.get("failing") %}bg-red-500 text-white
+            {% else %}bg-slate-200 text-slate-400{% endif %}">
+            {% if node.done %}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+            {% elif node.get("failing") %}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            {% else %}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01"/>
+            </svg>
+            {% endif %}
+          </div>
+          <span class="text-xs text-slate-500 whitespace-nowrap hidden sm:block max-w-[72px] text-center leading-tight">
+            {{ node.label }}
+          </span>
+        </div>
+        {% if not loop.last %}
+        <div class="w-6 h-0.5 mb-4 {% if node.done %}bg-emerald-300{% else %}bg-slate-200{% endif %}"></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ── Criteria ──────────────────────────────────────────────────────── -->
+{% if criteria %}
+{% set nt = criteria.get("nutritional_targets") or {} %}
+{% set ic = criteria.get("ingredient_constraints") or {} %}
+{% set cc = criteria.get("cost_constraints") or {} %}
+{% set obj = criteria.get("objectives") or {} %}
+<div class="fade-in mb-8">
+  <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">Optimization Criteria</h2>
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 grid sm:grid-cols-3 gap-6">
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 mb-2">Nutritional Targets (per 100g)</p>
+      <table class="w-full text-sm">
+        <tbody class="divide-y divide-slate-100">
+          {% for label, lo, hi, unit in [
+            ("Protein",  nt.get("min_protein_g"),      nt.get("max_protein_g"),      "g"),
+            ("Carbs",    nt.get("min_carbohydrate_g"),  nt.get("max_carbohydrate_g"), "g"),
+            ("Fat",      nt.get("min_fat_g"),           nt.get("max_fat_g"),          "g"),
+            ("Fiber",    nt.get("min_fiber_g"),         nt.get("max_fiber_g"),        "g"),
+            ("Energy",   nt.get("min_energy_kcal"),     nt.get("max_energy_kcal"),    "kcal"),
+            ("Water",    nt.get("min_water_g"),         nt.get("max_water_g"),        "g"),
+          ] %}
+          {% if lo is not none or hi is not none %}
+          <tr>
+            <td class="py-1 text-slate-600">{{ label }}</td>
+            <td class="py-1 text-right text-slate-800 font-medium">
+              {% if lo is not none %}{{ lo | round(1) }}{% else %}—{% endif %}
+              –
+              {% if hi is not none %}{{ hi | round(1) }}{% else %}—{% endif %}
+              <span class="text-slate-400 font-normal">{{ unit }}</span>
+            </td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 mb-2">Formulation Constraints</p>
+      <ul class="text-sm space-y-2 text-slate-700">
+        <li class="flex justify-between">
+          <span class="text-slate-500">Ingredients</span>
+          <span class="font-medium">{{ ic.get("min_ingredients") }} – {{ ic.get("max_ingredients") }}</span>
+        </li>
+        <li class="flex justify-between">
+          <span class="text-slate-500">Qty per ingredient</span>
+          <span class="font-medium">{{ ic.get("min_quantity_g") }} – {{ ic.get("max_quantity_g") }} g</span>
+        </li>
+        <li class="flex justify-between">
+          <span class="text-slate-500">Target weight</span>
+          <span class="font-medium">{{ criteria.get("target_recipe_weight_g") }} g</span>
+        </li>
+        <li class="flex justify-between">
+          <span class="text-slate-500">Moisture target</span>
+          <span class="font-medium">{{ data.get("target_moisture_percent") or "—" }} %</span>
+        </li>
+        {% if cc.get("max_cost_per_kg") %}
+        <li class="flex justify-between">
+          <span class="text-slate-500">Max cost</span>
+          <span class="font-medium">${{ cc.max_cost_per_kg | round(2) }}/kg</span>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 mb-2">Objective Weights</p>
+      {% for label, val in [("Nutrition", obj.get("nutrition_weight")), ("Cost", obj.get("cost_weight")), ("Flavor", obj.get("flavor_weight"))] %}
+      {% if val is not none %}
+      <div class="mb-2">
+        <div class="flex justify-between text-sm mb-0.5">
+          <span class="text-slate-600">{{ label }}</span>
+          <span class="font-medium text-slate-800">{{ val }}</span>
+        </div>
+        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-emerald-400 rounded-full score-bar"
+               style="width: {{ [((val / 3.0) * 100) | round | int, 100] | min }}%"></div>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Search Results (tabs) ─────────────────────────────────────────── -->
+{% if ds_web or ds_local or merged %}
+<div class="fade-in mb-8" x-data="{ tab: 'merged' }">
+  <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">Ingredient Discovery</h2>
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+
+    <!-- Tab bar -->
+    <div class="flex border-b border-slate-200">
+      {% for tid, tlabel, tdata in [("merged","Merged & Ranked", merged), ("web","Web Search", ds_web), ("local","Local DB", ds_local)] %}
+      {% if tdata %}
+      <button @click="tab = '{{ tid }}'"
+        :class="tab === '{{ tid }}' ? 'border-b-2 border-emerald-500 text-emerald-700 font-semibold' : 'text-slate-500 hover:text-slate-700'"
+        class="px-5 py-3 text-sm transition-colors">
+        {{ tlabel }}
+        <span class="ml-1.5 text-xs bg-slate-100 text-slate-500 rounded-full px-1.5 py-0.5">
+          {{ tdata.get("ingredients") | length if tdata.get("ingredients") else 0 }}
+        </span>
+      </button>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Tab panels -->
+    {% for tid, tdata in [("merged", merged), ("web", ds_web), ("local", ds_local)] %}
+    {% if tdata %}
+    <div x-show="tab === '{{ tid }}'" x-cloak class="p-5">
+
+      <!-- Ingredients grid -->
+      {% set ingredients = tdata.get("ingredients") or [] %}
+      {% if ingredients %}
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+        {% for ing in ingredients %}
+        <div class="rounded-lg border border-slate-100 bg-slate-50 p-3 hover:border-emerald-200 hover:bg-emerald-50/30 transition-colors">
+          <div class="flex items-start justify-between gap-2 mb-1.5">
+            <p class="font-semibold text-slate-800 text-sm leading-tight">{{ ing.name }}</p>
+            <span class="shrink-0 text-xs font-bold px-1.5 py-0.5 rounded-full
+              {% if ing.feasibility_score >= 0.8 %}bg-emerald-100 text-emerald-700
+              {% elif ing.feasibility_score >= 0.6 %}bg-amber-100 text-amber-700
+              {% else %}bg-slate-100 text-slate-500{% endif %}">
+              {{ (ing.feasibility_score * 100) | round | int }}%
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed mb-2">{{ ing.description | truncate(100) }}</p>
+          {% if ing.functional_roles %}
+          <div class="flex flex-wrap gap-1">
+            {% for role in ing.functional_roles[:3] %}
+            <span class="text-xs bg-white border border-slate-200 text-slate-600 rounded px-1.5 py-0.5">{{ role }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% if ing.sourcing_notes %}
+          <p class="mt-1.5 text-xs text-slate-400 italic">{{ ing.sourcing_notes | truncate(80) }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Recipes -->
+      {% set recipes = tdata.get("recipes") or [] %}
+      {% if recipes %}
+      <div class="mt-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Reference Recipes</p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          {% for recipe in recipes %}
+          <div class="rounded-lg border border-slate-100 bg-slate-50 p-3">
+            <p class="font-semibold text-sm text-slate-800 mb-0.5">
+              {% if recipe.get("source") and recipe.source.get("url") %}
+              <a href="{{ recipe.source.url }}" target="_blank" class="hover:text-emerald-600 underline underline-offset-2">{{ recipe.name }}</a>
+              {% else %}
+              {{ recipe.name }}
+              {% endif %}
+            </p>
+            <p class="text-xs text-slate-500 mb-1.5">{{ recipe.summary | truncate(120) }}</p>
+            {% if recipe.hero_ingredients %}
+            <div class="flex flex-wrap gap-1">
+              {% for hi in recipe.hero_ingredients[:5] %}
+              <span class="text-xs bg-white border border-slate-200 text-slate-600 rounded px-1.5 py-0.5">{{ hi }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Insights -->
+      {% set insights = tdata.get("insights") or [] %}
+      {% if insights and tid == "merged" %}
+      <div class="mt-4 space-y-2">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">R&D Insights</p>
+        {% for insight in insights %}
+        <div class="flex gap-2 text-sm text-slate-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
+          <span class="shrink-0 mt-0.5 text-blue-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </span>
+          <span class="leading-relaxed">{{ insight }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+    {% endif %}
+    {% endfor %}
+
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Resolved Ingredients ───────────────────────────────────────────── -->
+{% if resolved %}
+<div class="fade-in mb-8">
+  <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">
+    Resolved Ingredients
+    <span class="ml-1 normal-case font-normal text-slate-400">(matched to formulation DB)</span>
+  </h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    {% for ing in resolved %}
+    {% set np = ing.get("nutritional_profile") or {} %}
+    {% set macro = np.get("macronutrients") or {} %}
+    {% set pc = ing.get("process_constraints") or {} %}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+      <div class="flex items-start justify-between mb-2">
+        <div>
+          <p class="font-semibold text-slate-800">{{ ing.name }}</p>
+          <span class="text-xs text-slate-400 bg-slate-100 rounded px-1.5 py-0.5">{{ ing.category }}</span>
+        </div>
+        {% if ing.cost_per_kg_usd %}
+        <span class="text-sm font-bold text-emerald-600">${{ ing.cost_per_kg_usd | round(2) }}/kg</span>
+        {% endif %}
+      </div>
+      <div class="grid grid-cols-3 gap-1 text-center mt-3">
+        {% for label, val, unit in [
+          ("Protein", macro.get("protein_g"), "g"),
+          ("Carbs",   macro.get("carbohydrate_g"), "g"),
+          ("Fat",     macro.get("fat_g"), "g"),
+          ("Fiber",   macro.get("fiber_g"), "g"),
+          ("Energy",  macro.get("energy_kcal"), "kcal"),
+          ("Water",   macro.get("water_g"), "g"),
+        ] %}
+        {% if val is not none %}
+        <div class="bg-slate-50 rounded p-1.5">
+          <p class="text-xs font-bold text-slate-700">{{ val | round(1) }}<span class="font-normal text-slate-400">{{ unit }}</span></p>
+          <p class="text-xs text-slate-400 leading-tight">{{ label }}</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% if pc.get("min_qty_per_100_g") is not none and pc.get("max_qty_per_100_g") is not none %}
+      <p class="mt-2 text-xs text-slate-400 text-right">
+        Qty range: {{ pc.min_qty_per_100_g | round(1) }} – {{ pc.max_qty_per_100_g | round(1) }} g/100g
+      </p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Seed Recipe ────────────────────────────────────────────────────── -->
+{% if base_recipe %}
+{% set base_ings = base_recipe.get("ingredients") or [] %}
+{% if base_ings %}
+<div class="fade-in mb-8">
+  <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">Seed Recipe
+    <span class="normal-case font-normal">(pre-optimisation baseline)</span>
+  </h2>
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+    <div class="flex flex-wrap gap-3">
+      {% for ri in base_ings %}
+      <div class="bg-slate-50 rounded-lg border border-slate-100 px-3 py-2 text-sm">
+        <span class="font-medium text-slate-800">{{ ri.ingredient.name }}</span>
+        <span class="text-slate-400 ml-1.5">{{ ri.quantity_g | round(1) }} g</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+
+<!-- ── Optimization Results ───────────────────────────────────────────── -->
+{% if opt_result %}
+{% set best = opt_result.get("optimized_recipes", [{}])[0] %}
+{% set scores = best.get("scores") or {} %}
+{% set deh_recipe = best.get("recipe") or {} %}
+{% set raw_recipe = best.get("raw_recipe") %}
+{% set deh_ings = deh_recipe.get("ingredients") or [] %}
+{% set nutrition = best.get("nutrition_details") or {} %}
+
+<div class="fade-in mb-8">
+  <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">Optimisation Results</h2>
+
+  <!-- Summary row -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+    {% for label, val, color in [
+      ("Best Fitness",   (scores.get("overall_fitness") * 100) | round(1) | string + "%", "emerald"),
+      ("Generations",    opt_result.get("generations_run"),    "slate"),
+      ("Cost /100g",     "$" + (best.get("cost_per_100g_usd") | round(3) | string), "teal"),
+      ("Runtime",        (opt_result.get("execution_time_seconds") | round(1) | string) + "s", "slate"),
+    ] %}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-4 py-3 text-center">
+      <p class="text-2xl font-bold text-{{ color }}-600">{{ val }}</p>
+      <p class="text-xs text-slate-400 mt-0.5">{{ label }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Score bars -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 mb-4 grid sm:grid-cols-2 gap-6">
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Fitness Scores</p>
+      {% for label, key, color in [
+        ("Overall",   "overall_fitness",  "emerald"),
+        ("Nutrition", "nutrition_score",  "teal"),
+        ("Cost",      "cost_score",       "blue"),
+        ("Flavor",    "flavor_score",     "purple"),
+      ] %}
+      {% set val = scores.get(key) or 0 %}
+      <div class="mb-3">
+        <div class="flex justify-between text-sm mb-1">
+          <span class="text-slate-600">{{ label }}</span>
+          <span class="font-semibold text-{{ color }}-600">{{ (val * 100) | round(1) }}%</span>
+        </div>
+        <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-{{ color }}-400 rounded-full score-bar" style="width: {{ (val * 100) | round | int }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Run Metadata</p>
+      <table class="w-full text-sm">
+        <tbody class="divide-y divide-slate-100">
+          {% for label, val in [
+            ("Total evaluations", opt_result.get("total_evaluations")),
+            ("Average fitness",   ((opt_result.get("average_fitness") or 0) * 100) | round(1) | string + "%"),
+            ("Constraints met",   best.get("constraints_met")),
+          ] %}
+          <tr>
+            <td class="py-1.5 text-slate-500">{{ label }}</td>
+            <td class="py-1.5 text-right font-medium text-slate-800">{{ val }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if best.get("violations") %}
+      <div class="mt-3">
+        {% for v in best.violations %}
+        <div class="flex gap-1.5 text-xs text-red-600 bg-red-50 rounded px-2 py-1 mb-1">
+          <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+          {{ v }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Best recipe table + chart side by side -->
+  <div class="grid lg:grid-cols-2 gap-4 mb-4">
+
+    <!-- Dehydrated recipe -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Best Dehydrated Recipe</p>
+      {% if deh_ings %}
+      <div class="space-y-2">
+        {% set total_w = namespace(v=0) %}
+        {% for ri in deh_ings %}{% set total_w.v = total_w.v + ri.quantity_g %}{% endfor %}
+        {% for ri in deh_ings %}
+        <div>
+          <div class="flex justify-between text-sm mb-0.5">
+            <span class="text-slate-700 font-medium">{{ ri.ingredient.name }}</span>
+            <span class="text-slate-500">{{ ri.quantity_g | round(2) }} g</span>
+          </div>
+          <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-400 rounded-full score-bar"
+                 style="width: {{ ((ri.quantity_g / total_w.v) * 100) | round | int }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+        <p class="text-xs text-slate-400 text-right pt-1">Total: {{ total_w.v | round(1) }} g</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Nutritional radar chart -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Nutritional Profile <span class="font-normal">(per 100g)</span></p>
+      <canvas id="nutriChart" class="max-h-56"></canvas>
+    </div>
+
+  </div>
+
+  <!-- Raw recipe -->
+  {% if raw_recipe %}
+  {% set raw_ings = raw_recipe.get("ingredients") or [] %}
+  {% if raw_ings %}
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Raw Load Before Dehydration</p>
+    <div class="flex flex-wrap gap-3">
+      {% for ri in raw_ings %}
+      <div class="bg-slate-50 rounded-lg border border-slate-100 px-3 py-2 text-sm">
+        <span class="font-medium text-slate-800">{{ ri.ingredient.name }}</span>
+        <span class="text-slate-400 ml-1.5">{{ ri.quantity_g | round(2) }} g</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+
+</div>
+
+<!-- Chart.js initialisation -->
+<script>
+(function () {
+  const deh = {{ deh_ings | tojson }};
+  if (!deh.length) return;
+
+  // Aggregate macros from resolved ingredients weighted by quantity
+  const labels = ['Protein (g)', 'Fat (g)', 'Carbs (g)', 'Fiber (g)', 'Water (g)'];
+  const vals = [0, 0, 0, 0, 0];
+  let totalW = 0;
+  deh.forEach(ri => {
+    const q = ri.quantity_g;
+    totalW += q;
+    const m = ri.ingredient?.nutritional_profile?.macronutrients || {};
+    vals[0] += (m.protein_g || 0) * q / 100;
+    vals[1] += (m.fat_g || 0) * q / 100;
+    vals[2] += (m.carbohydrate_g || 0) * q / 100;
+    vals[3] += (m.fiber_g || 0) * q / 100;
+    vals[4] += (m.water_g || 0) * q / 100;
+  });
+  // Normalise to per 100g
+  const per100 = vals.map(v => totalW > 0 ? parseFloat((v / totalW * 100).toFixed(2)) : 0);
+
+  const ctx = document.getElementById('nutriChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'g per 100g',
+        data: per100,
+        backgroundColor: ['#10b981','#f59e0b','#3b82f6','#8b5cf6','#64748b'],
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8' } },
+        x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11 } } }
+      }
+    }
+  });
+})();
+</script>
+
+{% endif %}
+
+<script>
+function resumePanel(filename, nextNodes) {
+  const defaultNode = nextNodes.length === 1 ? nextNodes[0] : '';
+  return {
+    filename,
+    fromNode: defaultNode,
+    running: false,
+    jobId: null,
+    jobStatus: '',
+    status: '',
+    resultFile: null,
+    errorMsg: '',
+    _poll: null,
+
+    async doResume() {
+      if (this.running) return;
+      this.running = true;
+      this.jobStatus = 'running';
+      this.status = 'Submitting…';
+      this.errorMsg = '';
+      this.resultFile = null;
+
+      try {
+        const resp = await fetch('/api/resume', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            checkpoint: this.filename,
+            from_node: this.fromNode || null,
+          }),
+        });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || resp.statusText);
+        }
+        const data = await resp.json();
+        this.jobId = data.job_id;
+        this.status = 'Workflow running…';
+        this._startPolling();
+      } catch (e) {
+        this.jobStatus = 'failed';
+        this.errorMsg = e.message;
+        this.status = '';
+        this.running = false;
+      }
+    },
+
+    _startPolling() {
+      this._poll = setInterval(async () => {
+        try {
+          const resp = await fetch(`/api/job/${this.jobId}`);
+          const job = await resp.json();
+          this.jobStatus = job.status;
+          if (job.status === 'completed') {
+            clearInterval(this._poll);
+            this.running = false;
+            this.resultFile = job.result_file;
+            this.status = 'completed';
+          } else if (job.status === 'failed') {
+            clearInterval(this._poll);
+            this.running = false;
+            this.errorMsg = job.error || 'Unknown error';
+            this.status = '';
+          }
+        } catch (_) {}
+      }, 2500);
+    },
+  };
+}
+</script>
+
+{% endblock %}

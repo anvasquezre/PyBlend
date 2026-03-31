@@ -1,0 +1,88 @@
+{
+  "thread_id": "run-20240330-120000",
+  "timestamp": "2026-03-30T21:08:04.784171",
+  "brief": "test",
+  "next": [
+    "insight_merger"
+  ],
+  "error": "fail",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/andres/Documents/09_Maria/workflows/run_powder_blend.py\", line 156, in run\n    final_state = workflow.invoke(initial, config)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py\", line 3071, in invoke\n    for chunk in self.stream(\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py\", line 2646, in stream\n    for _ in runner.tick(\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py\", line 167, in tick\n    run_with_retry(\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py\", line 42, in run_with_retry\n    return task.proc.invoke(task.input, config)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py\", line 656, in invoke\n    input = context.run(step.invoke, input, config, **kwargs)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py\", line 400, in invoke\n    ret = self.func(*args, **kwargs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/workflows/powder_blend_langgraph.py\", line 374, in insight_merger_node\n    merged = insight_merger_service.merge(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/miniconda3/lib/python3.12/unittest/mock.py\", line 1134, in __call__\n    return self._mock_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/miniconda3/lib/python3.12/unittest/mock.py\", line 1138, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/miniconda3/lib/python3.12/unittest/mock.py\", line 1193, in _execute_mock_call\n    raise effect\nRuntimeError: fail\nDuring task with name 'insight_merger' and id '70a5dd25-41a8-6ac5-12b4-b164279c1eec'\n",
+  "state": {
+    "criteria_prompt": "test",
+    "criteria": {
+      "nutritional_targets": {
+        "min_protein_g": 80.0,
+        "max_protein_g": 85.0,
+        "min_fat_g": 2.0,
+        "max_fat_g": 12.0,
+        "min_carbohydrate_g": 10.0,
+        "max_carbohydrate_g": 35.0,
+        "min_fiber_g": 6.0,
+        "max_fiber_g": 18.0,
+        "min_water_g": 0.0,
+        "max_water_g": 8.0,
+        "min_energy_kcal": 320.0,
+        "max_energy_kcal": 460.0,
+        "min_calcium_mg": null,
+        "min_iron_mg": null,
+        "min_vitamin_a_iu": null,
+        "min_vitamin_c_mg": null
+      },
+      "flavor_targets": null,
+      "cost_constraints": {
+        "max_cost_per_kg": 80.0,
+        "max_cost_per_100g": null,
+        "target_cost_per_kg": null,
+        "cost_weight": 1.0
+      },
+      "ingredient_constraints": {
+        "mandatory_ingredient_ids": [],
+        "forbidden_ingredient_ids": [],
+        "allowed_categories": null,
+        "min_ingredients": 1,
+        "max_ingredients": 2,
+        "min_quantity_g": 1.0,
+        "max_quantity_g": 90.0
+      },
+      "objectives": {
+        "nutrition_weight": 1.0,
+        "cost_weight": 1.0,
+        "flavor_weight": 0.0
+      },
+      "target_recipe_weight_g": 100.0
+    },
+    "target_moisture_percent": 5.0,
+    "deep_search_response": {
+      "query": "q",
+      "ingredients": [
+        {
+          "name": "WPI",
+          "description": "x",
+          "feasibility_score": 0.9,
+          "functional_roles": [],
+          "nutritional_highlights": [],
+          "sourcing_notes": null,
+          "primary_source": null
+        }
+      ],
+      "recipes": [],
+      "insights": []
+    },
+    "local_search_response": {
+      "query": "q",
+      "ingredients": [
+        {
+          "name": "WPI",
+          "description": "x",
+          "feasibility_score": 0.9,
+          "functional_roles": [],
+          "nutritional_highlights": [],
+          "sourcing_notes": null,
+          "primary_source": null
+        }
+      ],
+      "recipes": [],
+      "insights": []
+    }
+  }
+}

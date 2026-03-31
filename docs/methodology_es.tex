@@ -1,0 +1,579 @@
+\documentclass[12pt]{book}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=\ttfamily,
+  numbers=left,
+  numberstyle=\tiny,
+  frame=single,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2
+}
+
+\setkeys{Gin}{height=0.4\textheight,keepaspectratio}
+\floatplacement{figure}{H}
+
+\title{De la Ideación a la Optimización de Mezclas en Polvo:\\Marco Teórico y Metodología}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% ===========================================================================
+\chapter{Marco Teórico}
+% ===========================================================================
+
+Este capítulo proporciona los fundamentos teóricos sobre los que se construye la metodología del Capítulo~\ref{chap:methodology}. Las secciones abordan la orquestación de flujos de trabajo basada en grafos, los agentes basados en modelos de lenguaje (LLM) para la extracción de información y la generación de salidas estructuradas, la recuperación de información mediante búsqueda vectorial densa y coincidencia léxica, la normalización nutricional, la optimización con restricciones en la formulación de alimentos, la optimización multiobjetivo mediante funciones de deseabilidad y el balance de masa en la deshidratación. Los lectores familiarizados con alguno de estos temas pueden omitir las secciones correspondientes.
+
+% ---------------------------------------------------------------------------
+\section{Orquestación de Flujos de Trabajo Basada en Grafos}
+\label{sec:bg-dag}
+% ---------------------------------------------------------------------------
+
+Los flujos de procesamiento de datos modernos se modelan habitualmente como \emph{grafos acíclicos dirigidos} (DAGs, por sus siglas en inglés), donde cada nodo encapsula un cómputo discreto y cada arista dirigida especifica una dependencia de datos \cite{ref:langgraph}. La restricción de aciclicidad garantiza que el grafo puede ordenarse topológicamente, lo que a su vez asegura que la ejecución termina y que cada nodo recibe sus entradas en un orden bien definido.
+
+En los entornos de ejecución de grafos con estado tipado, cada nodo recibe un objeto de estado estructurado, lo transforma y emite un estado actualizado que se reenvía a los nodos descendentes. Dado que el esquema de estado es fijo y el grafo es acíclico, la traza de ejecución es determinista y completamente auditable: un registro de las entradas y salidas de cada nodo en cualquier ejecución constituye un registro de procedencia completo.
+
+Una ventaja clave del modelo DAG es el soporte natural para \emph{ramas paralelas}. Cuando dos cómputos no tienen dependencia de datos entre sí, pueden planificarse como nodos hermanos y ejecutarse de forma concurrente. Sus resultados se recopilan en un nodo de fusión descendente antes de continuar el procesamiento. Esta estructura reduce el tiempo total de ejecución y hace que los puntos de sincronización sean explícitos en la definición del grafo \cite{ref:overview-dag}.
+
+Separar las etapas de la aplicación en nodos distintos y tipados también mejora la capacidad de prueba. Cada nodo puede validarse de forma aislada con entradas sintéticas, y el contrato de estado garantiza que las salidas siempre estén en el formato esperado antes de propagarse a las etapas descendentes.
+
+% ---------------------------------------------------------------------------
+\section{Agentes LLM para la Extracción de Información y la Generación de Salidas Estructuradas}
+\label{sec:bg-llm-agents}
+% ---------------------------------------------------------------------------
+
+Los modelos de lenguaje de gran escala (LLM) son modelos generativos entrenados sobre grandes corpus de texto que aprenden a predecir el siguiente token en una secuencia. Más allá de la generación de texto libre, exhiben capacidades emergentes para la comprensión lectora, el razonamiento bajo incertidumbre y la síntesis de código, lo que los hace útiles como motor de razonamiento dentro de agentes autónomos \cite{ref:deepsearch}.
+
+\subsection{Arquitectura de Agentes y Uso de Herramientas}
+
+Un agente LLM es un sistema que combina un LLM con un bucle de acción: el modelo recibe una descripción de la tarea y un conjunto de \emph{herramientas} (funciones externas que puede invocar), y razona sobre qué herramienta llamar, con qué argumentos, para avanzar hacia el objetivo. Cada llamada a una herramienta produce una observación que se añade al contexto del modelo, y el ciclo se repite hasta que el modelo determina que la tarea está completa \cite{ref:openai-responses}. Este patrón --- a veces denominado \emph{razonar--actuar} (ReAct) --- permite al agente descomponer tareas complejas de múltiples pasos en subconsultas manejables, recuperar evidencia externa en cada paso y actualizar su razonamiento interno en consecuencia.
+
+Los tipos de herramientas más comunes incluyen APIs de búsqueda web, sistemas de recuperación de ficheros, intérpretes de código e interfaces de consulta a bases de datos. El agente trata cada herramienta como una caja negra que acepta entradas estructuradas y devuelve salidas estructuradas. De manera crucial, la decisión de \emph{cuándo} y \emph{cómo} usar una herramienta se delega íntegramente al LLM, lo que permite al sistema adaptar su estrategia de recuperación según el contenido que encuentra, en lugar de seguir un guión de recuperación predefinido.
+
+\subsection{Extracción de Información a partir de Texto No Estructurado}
+
+La extracción de información (IE, por sus siglas en inglés) es la tarea de identificar y extraer hechos estructurados de texto en lenguaje natural no estructurado o semiestructurado. Los enfoques clásicos de IE se apoyan en el reconocimiento de entidades nombradas, la extracción de relaciones y el relleno de plantillas, cada uno de los cuales requiere reglas específicas del dominio o modelos supervisados. Los LLM generalizan sobre estas tareas mediante el aprendizaje en contexto: al proporcionar un pequeño número de ejemplos en el prompt (aprendizaje de pocos ejemplos) o una descripción detallada de la tarea (aprendizaje de cero ejemplos), el modelo puede extraer entidades, relaciones y valores de atributos de texto que nunca ha visto explícitamente durante el entrenamiento \cite{ref:deepsearch}.
+
+En entornos de agentes de múltiples pasos, la extracción ocurre de forma iterativa. El agente recupera un documento, extrae los hechos relevantes en su contexto de trabajo, formula una consulta de seguimiento basándose en lo que encontró o en lo que aún falta, y continúa hasta que se satisface el requisito de información. Este bucle iterativo es particularmente eficaz cuando la información objetivo está dispersa en múltiples fuentes o cuando la relevancia de una fuente solo puede determinarse después de leerla.
+
+\subsection{Salida Estructurada y Cumplimiento del Esquema}
+
+Las salidas crudas de los LLM son texto libre, lo que es difícil de consumir programáticamente en las etapas posteriores. La generación de salida estructurada aborda esto restringiendo al modelo para que produzca respuestas que se ajusten a un esquema predefinido --- típicamente un objeto JSON cuyos campos, tipos y anidamiento se especifican en el prompt o se imponen a nivel de decodificación \cite{ref:openai-responses}.
+
+En la práctica se utilizan dos mecanismos complementarios. Las \emph{restricciones a nivel de prompt} instruyen al modelo explícitamente para que responda en un formato específico, opcionalmente acompañadas de un objeto JSON de ejemplo. Las \emph{restricciones a nivel de decodificación} (también denominadas decodificación restringida por gramática o llamada a funciones) permiten al entorno de ejecución rechazar tokens que violarían el esquema, garantizando la validez sintáctica de la salida. En cualquier caso, el JSON resultante puede ser analizado directamente por el programa que lo llama, lo que permite al LLM actuar como un paso de transformación de datos fiable dentro de un flujo de procesamiento mayor.
+
+Las bibliotecas de validación de datos como Pydantic pueden usarse para definir el esquema objetivo de forma declarativa en el código. El esquema se serializa para su inclusión en el prompt del sistema, y la salida analizada del modelo se valida contra el mismo esquema antes de pasarse a las etapas posteriores. Si la validación falla, el agente puede reintentar con retroalimentación correctiva, implementando un bucle de autocorrección que mejora la calidad de la salida sin requerir intervención manual.
+
+\subsection{Planificación y Generación de Instrucciones}
+
+Para tareas de investigación complejas, una sola llamada al LLM raramente es suficiente. Un patrón arquitectónico común separa la tarea en una \emph{fase de planificación} y una \emph{fase de ejecución}. En la fase de planificación, un modelo de alto nivel descompone el objetivo en un conjunto de subconsultas o instrucciones de investigación específicas, cada una acotada a un hecho recuperable o a un subproblema tratable. En la fase de ejecución, estas instrucciones guían llamadas individuales a agentes, cada una de las cuales devuelve un fragmento de evidencia estructurado.
+
+Esta separación mejora la calidad de la salida de dos maneras. En primer lugar, centra cada llamada al agente en una tarea de alcance reducido, lo que reduce las alucinaciones y mejora la precisión de las citas. En segundo lugar, hace que el plan de investigación sea auditable: las instrucciones intermedias son artefactos explícitos que pueden registrarse, revisarse y reproducirse, lo que apoya los requisitos de reproducibilidad comentados en la Sección~\ref{sec:bg-dag} cuando dichos planes están integrados en un nodo del DAG.
+
+% ---------------------------------------------------------------------------
+\section{Recuperación de Información: Búsqueda Vectorial y Coincidencia Léxica}
+% ---------------------------------------------------------------------------
+
+\subsection{Embeddings Densos y Similitud Coseno}
+
+La recuperación de información moderna se apoya cada vez más en representaciones vectoriales densas, o \emph{embeddings}, que codifican el contenido semántico del texto en un vector de valores reales de alta dimensión. Un modelo de embedding $\phi : \mathcal{T} \to \mathbb{R}^d$ mapea una cadena de texto $t$ a un vector $\phi(t) \in \mathbb{R}^d$ de modo que textos semánticamente similares se mapean a vectores geométricamente próximos \cite{ref:vector-search}. Dado el embedding de consulta $q = \phi(q_{\text{texto}})$ y el embedding de documento $e = \phi(d_{\text{texto}})$, la medida de similitud estándar es la similitud coseno:
+
+\begin{equation}
+  \text{sim}(q, e) = \frac{q \cdot e}{\|q\| \, \|e\|}
+\end{equation}
+
+La similitud coseno está acotada en $[-1, 1]$ e iguala $1$ cuando los dos vectores son colineales. Cuando los embeddings están normalizados en $\ell_2$ en el momento de la indexación (es decir, $\|q\|=\|e\|=1$), la similitud coseno se reduce al producto interior $q \cdot e$, lo que permite una búsqueda eficiente del producto interior máximo.
+
+La Figura~\ref{fig:latent-space} proporciona una ilustración conceptual en 2D del espacio de embedding. Los vectores de documento forman agrupaciones por similitud semántica, y un vector de consulta recupera sus vecinos más próximos por distancia coseno. Aunque el espacio de embedding real es de alta dimensión, esta proyección captura la intuición geométrica clave: los productos similares están próximos en el espacio, y la consulta cae en la vecindad de los documentos más relevantes.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/latent\_space\_query.png}
+\caption{Proyección conceptual 2D del espacio de embedding semántico y recuperación del vecino más próximo.}
+\label{fig:latent-space}
+\end{figure}
+
+\subsection{Embeddings Vectoriales Nutricionales}
+
+Además de los embeddings de texto, el sistema de recuperación codifica el perfil nutricional de cada producto como un vector numérico de longitud fija que puede consultarse directamente. El vector nutricional captura nueve cantidades de macro y micronutrientes por cada 100~g:
+
+\begin{equation}
+  v = [p,\; f,\; c,\; fi,\; e,\; ca,\; fe,\; va,\; vc]
+\end{equation}
+
+donde $p$ es proteína, $f$ es grasa, $c$ es carbohidrato, $fi$ es fibra, $e$ es energía, $ca$ es calcio, $fe$ es hierro, $va$ es vitamina A y $vc$ es vitamina C. Dado que las magnitudes brutas de estos nutrientes difieren en órdenes de magnitud (por ejemplo, energía en kcal frente a hierro en mg), la similitud coseno directa sobre vectores no normalizados estaría dominada por las dimensiones de mayor magnitud. Por ello, se aplica una estandarización antes de calcular la similitud. Dada la media empírica $\mu_i$ y la desviación estándar $\sigma_i$ de la dimensión $i$ sobre el corpus:
+
+\begin{equation}
+  \tilde{v}_i = \frac{v_i - \mu_i}{\sigma_i}
+\end{equation}
+
+Tras la estandarización, cada dimensión contribuye por igual a la puntuación de similitud coseno, y los productos con perfiles nutricionales relativos similares obtienen una clasificación alta independientemente de sus magnitudes absolutas \cite{ref:nutrition}. Tanto los vectores de documento como los de consulta deben estandarizarse con las mismas estadísticas del corpus para garantizar una puntuación coherente.
+
+\subsection{Recuperación Léxica TF-IDF}
+\label{sec:bg-tfidf}
+
+La Frecuencia de Término--Frecuencia Inversa de Documento (TF-IDF, por sus siglas en inglés) es un esquema de ponderación clásico que puntúa cuán característico es un término de un documento dado en relación con todo el corpus. Para el término $t$ en el documento $d$ dentro de un corpus de $N$ documentos, la frecuencia de término es el recuento relativo de $t$ dentro de $d$:
+
+\begin{equation}
+  \mathrm{tf}(t, d) = \frac{f_{t,d}}{\sum_{t' \in d} f_{t',d}}
+\end{equation}
+
+y la frecuencia inversa de documento penaliza los términos que aparecen en muchos documentos:
+
+\begin{equation}
+  \mathrm{idf}(t) = \log\!\left(\frac{N}{1 + \mathrm{df}(t)}\right)
+\end{equation}
+
+donde $f_{t,d}$ es el recuento bruto del término $t$ en el documento $d$ y $\mathrm{df}(t)$ es el número de documentos que contienen $t$. El peso TF-IDF combinado es:
+
+\begin{equation}
+  \mathrm{tfidf}(t, d) = \mathrm{tf}(t, d) \cdot \mathrm{idf}(t)
+\end{equation}
+
+Los documentos y las consultas se representan como vectores dispersos de pesos TF-IDF. La similitud entre una consulta $q$ y un documento $d$ se mide por la similitud coseno sobre estos vectores dispersos:
+
+\begin{equation}
+  \text{sim}_{\mathrm{tfidf}}(q, d) = \frac{v_q \cdot v_d}{\|v_q\| \, \|v_d\|}
+\end{equation}
+
+En la práctica, el texto se preprocesa antes de la vectorización mediante conversión a minúsculas, eliminación de palabras vacías y lematización para reducir el ruido y la variación flexional \cite{ref:tfidf}. Los términos poco frecuentes se filtran habitualmente y el tamaño del vocabulario está limitado para obtener un espacio léxico compacto y estable. Una vez ajustado, el vocabulario y los pesos IDF pueden persistirse y recargarse sin necesidad de recomputación.
+
+\subsection{Recuperación Híbrida y Fusión de Puntuaciones}
+\label{sec:bg-fusion}
+
+Ninguno de los dos enfoques ---embeddings semánticos ni TF-IDF--- es universalmente superior: los embeddings densos capturan paráfrasis y generalizaciones, mientras que TF-IDF sobresale en coincidencias exactas o casi exactas de términos. La recuperación híbrida combina ambas señales, opcionalmente aumentada con similitud nutricional, en una única lista ordenada:
+
+\begin{equation}
+  S(d) = \alpha \cdot \text{sim}(q, e_d) + \beta \cdot \text{sim}_{\mathrm{tfidf}}(q, d) + \gamma \cdot \text{nutri}(d)
+  \label{eq:score-fusion}
+\end{equation}
+
+con pesos de mezcla $\alpha + \beta + \gamma = 1$ y $\alpha, \beta, \gamma \ge 0$. El término $\text{nutri}(d)$ es la similitud coseno entre el vector nutricional de consulta estandarizado y el vector nutricional de documento estandarizado. Esta formulación permite ponderar cada modalidad según el tipo de consulta: para consultas abiertas donde el contexto semántico y la paráfrasis son más relevantes, domina el componente de embedding; para consultas donde atributos estructurados específicos son el criterio principal, el término correspondiente tiene mayor peso. El resultado es una clasificación más estable e interpretable que cualquier modalidad individual por separado \cite{ref:vector-search,ref:tfidf}.
+
+% ---------------------------------------------------------------------------
+\section{Normalización Nutricional}
+\label{sec:bg-nutrition}
+% ---------------------------------------------------------------------------
+
+Los requisitos nutricionales en el desarrollo de productos alimentarios se expresan convencionalmente por cada 100~g del producto final, proporcionando una referencia conforme al etiquetado independiente del tamaño de la porción. Dada una mezcla de ingredientes $i = 1, \ldots, I$, cada uno presente con una masa deshidratada $d_i$~(g) y una concentración de nutriente $n_i$~(g o mg por 100~g) para el ingrediente $i$, la cantidad total del nutriente $n$ en la mezcla es:
+
+\begin{equation}
+  N_n = \sum_{i=1}^{I} d_i \cdot \frac{n_i}{100}
+\end{equation}
+
+El valor por 100~g en el polvo final es entonces:
+
+\begin{equation}
+  \hat{N}_n = \frac{100 \cdot N_n}{\sum_{i=1}^{I} d_i}
+\end{equation}
+
+Esta normalización es lineal en $d_i$ cuando la masa deshidratada total $W = \sum_i d_i$ es fija, lo que preserva la estructura de convexidad del problema de optimización. Los objetivos y límites de macronutrientes siempre se expresan como valores $\hat{N}_n$, asegurando que las restricciones de optimización sean directamente comparables con las etiquetas nutricionales y las ingestas dietéticas de referencia \cite{ref:nutrition}.
+
+El coste se modela a nivel del ingrediente crudo, ya que las decisiones de compra y producción se basan en cantidades sin procesar. Para la masa cruda $r_i$ y el coste crudo por gramo $c_i$:
+
+\begin{equation}
+  C = \sum_{i=1}^{I} r_i \cdot c_i
+\end{equation}
+
+El coste deshidratado por 100~g de polvo final, relevante para la fijación de precios y la evaluación comparativa, es:
+
+\begin{equation}
+  C_{100} = \frac{C}{\sum_{i=1}^{I} d_i} \cdot 100
+\end{equation}
+
+% ---------------------------------------------------------------------------
+\section{Optimización con Restricciones en la Formulación de Alimentos}
+\label{sec:bg-optimization}
+% ---------------------------------------------------------------------------
+
+\subsection{Variables de Decisión y Límites}
+
+Las variables de decisión fundamentales en el problema de optimización de mezclas son las masas crudas de ingredientes $r_i \ge 0$ para $i = 1, \ldots, I$. Las restricciones prácticas sobre cada ingrediente ---dosis efectivas mínimas, límites máximos de sabor o coste, y capacidades físicas de procesamiento--- se codifican como límites de caja simples:
+
+\begin{equation}
+  l_i \le r_i \le u_i
+\end{equation}
+
+Cada ingrediente también lleva un indicador booleano de inclusión $z_i \in \{0, 1\}$, que soporta inclusiones obligatorias y exclusiones forzadas:
+
+\begin{equation}
+  r_i \le z_i \cdot u_i
+\end{equation}
+
+Establecer $z_i = 1$ fija un ingrediente en la mezcla; establecer $z_i = 0$ lo elimina independientemente de su mérito nutricional. Los ingredientes opcionales se manejan dejando $z_i$ como variable binaria libre, lo que da lugar a un programa de enteros mixtos cuando dichas variables están presentes \cite{ref:optimization}.
+
+\subsection{Formulaciones Lineales y No Lineales}
+
+Cuando la masa deshidratada total $W = \sum_i d_i$ se fija de antemano, la normalización nutricional por 100~g de la Sección~\ref{sec:bg-nutrition} se vuelve lineal en $r_i$. El problema central minimiza entonces el coste sujeto a límites nutricionales:
+
+\begin{equation}
+  \min_{r_i} \quad \sum_{i=1}^{I} r_i \cdot c_i
+\end{equation}
+
+sujeto a, para cada nutriente $n$ con intervalo objetivo $[L_n, U_n]$:
+
+\begin{equation}
+  L_n \cdot W \;\le\; \sum_{i=1}^{I} r_i \cdot y_i \cdot \frac{n_i}{100} \;\le\; U_n \cdot W
+\end{equation}
+
+y la restricción de masa total $\sum_i r_i \cdot y_i = W$, más los límites de ingredientes $l_i \le r_i \le u_i$. Aquí $y_i$ es el rendimiento de deshidratación del ingrediente $i$ (véase la Sección~\ref{sec:bg-dehydration}). Cuando $W$ no es fijo, las restricciones nutricionales se vuelven no lineales (porque $W$ es en sí misma una función de $r_i$), y el problema requiere un solucionador no lineal; la búsqueda global basada en población combinada con refinamiento local basado en gradiente es un enfoque habitual para evitar mínimos locales deficientes \cite{ref:optimization}.
+
+\subsection{Restricción de Humedad}
+
+La humedad final del polvo debe mantenerse dentro de una ventana de especificación. Si $m_i$ denota la fracción de humedad residual del ingrediente deshidratado $i$ y $M_{\max}$ es la humedad promedio máxima permitida:
+
+\begin{equation}
+  \frac{\sum_{i=1}^{I} d_i \cdot m_i}{\sum_{i=1}^{I} d_i} \le M_{\max}
+\end{equation}
+
+Esta restricción es lineal en $d_i$ para $W$ fijo y se pasa al solucionador como una desigualdad estándar.
+
+% ---------------------------------------------------------------------------
+\section{Optimización Multiobjetivo mediante Funciones de Deseabilidad}
+\label{sec:bg-desirability}
+% ---------------------------------------------------------------------------
+
+Los problemas de formulación reales implican varios objetivos simultáneamente ---maximizar proteína, minimizar coste, alcanzar un rango de fibra, apuntar a una densidad energética específica--- que a menudo son inconmensurables: tienen unidades diferentes y direcciones conflictivas. Una simple suma ponderada de valores de objetivo brutos es sensible a la escala de cada objetivo y puede producir puntuaciones agregadas difíciles de interpretar. Las funciones de deseabilidad abordan esto mapeando cada objetivo a una escala común $[0, 1]$ antes de agregarlos \cite{ref:optimization}.
+
+Para el objetivo $k$ con valor $v_k$, una función de deseabilidad $f_k : \mathbb{R} \to [0,1]$ devuelve una puntuación de $0$ para resultados completamente inaceptables y $1$ para resultados completamente satisfactorios. Cuatro familias de funciones cubren los objetivos de formulación más comunes:
+
+\begin{itemize}[noitemsep]
+  \item \textbf{DeseabilidadDeRango}: $f_k(v_k) = 1$ para $v_k \in [A_k, B_k]$, $f_k(v_k) = 0$ fuera de $[A_k - \delta, B_k + \delta]$, e interpolado linealmente en las zonas de transición.
+  \item \textbf{DeseabilidadDeMinimización}: $f_k(v_k) = 1$ para $v_k \le A_k$, $f_k(v_k) = 0$ para $v_k \ge B_k$, y decreciente linealmente entre $A_k$ y $B_k$.
+  \item \textbf{DeseabilidadDeMaximización}: la imagen especular de minimización --- $f_k(v_k) = 0$ por debajo de un umbral inferior y $f_k(v_k) = 1$ por encima de un umbral superior, con una rampa lineal entre ellos.
+  \item \textbf{DeseabilidadDeObjetivo}: puntúa $1$ en un objetivo específico $T_k$ y disminuye linealmente en ambos lados hacia cero en límites inferior y superior prescritos.
+\end{itemize}
+
+La deseabilidad compuesta es la media aritmética ponderada de las puntuaciones individuales:
+
+\begin{equation}
+  D = \sum_{k=1}^{K} w_k \cdot d_k, \qquad \sum_{k=1}^{K} w_k = 1, \quad w_k \ge 0
+  \label{eq:composite-desirability}
+\end{equation}
+
+donde $d_k = f_k(v_k)$ y $w_k$ es el peso de importancia para el objetivo $k$. El optimizador maximiza $D$ sujeto a las restricciones de factibilidad de la Sección~\ref{sec:bg-optimization}. Dado que cada $d_k \in [0,1]$ y los pesos suman uno, $D \in [0,1]$ independientemente del número de objetivos o sus unidades originales, lo que hace que la puntuación compuesta sea interpretable en diferentes problemas de formulación. Las violaciones de restricciones se penalizan mediante una reducción multiplicativa fija de $D$, lo que mantiene la magnitud de la penalización consistente entre objetivos independientemente de su escala \cite{ref:optimization}.
+
+Las Figuras~\ref{fig:macro-targets} y~\ref{fig:ingredient-contrib} ilustran el marco de deseabilidad aplicado a una formulación de mezcla proteica de jardín. El optimizador produce valores por 100~g de proteína 61,66~g (objetivo 55--80), grasa 2,49~g (objetivo 3--12), carbohidratos 30,86~g (objetivo 15--35), fibra 6,59~g (objetivo 8--18), agua 5,00~g (objetivo 0--8) y energía 384,51~kcal (objetivo 320--450). Estos valores muestran qué restricciones son activas: la grasa y la fibra quedan cerca de los límites inferiores de sus rangos objetivo, mientras que la proteína y la energía están cómodamente dentro de los límites. La Figura~\ref{fig:ingredient-contrib} muestra el desglose de la contribución de ingredientes --- aislado de proteína de soja (38,0\%), aislado de proteína de guisante (22,7\%), harina de avena (14,2\%), plátano (9,4\%), arándanos (7,7\%), espinacas (4,2\%) y polvo de espirulina (3,7\%) --- ilustrando cómo la deseabilidad compuesta satisface simultáneamente los objetivos de proteína y carbohidratos mientras mantiene la humedad y la energía dentro de la especificación.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/placeholder\_macro\_targets.png}
+\caption{Objetivos de macronutrientes frente a la salida optimizada de la mezcla deshidratada para una mezcla proteica de jardín ilustrativa.}
+\label{fig:macro-targets}
+\end{figure}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/placeholder\_ingredient\_contrib.png}
+\caption{Perfil de contribución de ingredientes de la mezcla deshidratada optimizada.}
+\label{fig:ingredient-contrib}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Balance de Masa en la Deshidratación}
+\label{sec:bg-dehydration}
+% ---------------------------------------------------------------------------
+
+La deshidratación es la operación unitaria que transforma ingredientes frescos o parcialmente procesados en componentes de polvo estables en almacenamiento. Su principal efecto cuantitativo es una reducción de masa impulsada por la evaporación del agua. Para el ingrediente $i$, el rendimiento de deshidratación $y_i$ es la fracción de la masa de entrada cruda que se retiene tras el secado:
+
+\begin{equation}
+  y_i = \frac{d_i}{r_i}
+\end{equation}
+
+donde $r_i$ es la masa de entrada cruda y $d_i$ es la masa de salida deshidratada. Un modelo de rendimiento simplificado basado en el contenido de humedad es:
+
+\begin{equation}
+  y_i = \frac{1 - w_i}{1 - w_i^{\ast}}
+\end{equation}
+
+donde $w_i$ es la fracción de humedad inicial del ingrediente crudo y $w_i^{\ast}$ es la fracción de humedad final objetivo tras la deshidratación. En la práctica, $w_i^{\ast}$ es una especificación de proceso (por ejemplo, $w_i^{\ast} = 0{,}05$ para un polvo con un 5\% de humedad residual) y $w_i$ se obtiene de bases de datos de composición de ingredientes o se mide experimentalmente.
+
+El contenido de humedad de la mezcla final es la media ponderada en masa de la humedad residual de sus componentes deshidratados:
+
+\begin{equation}
+  M = \frac{\sum_{i=1}^{I} d_i \cdot w_i^{\ast}}{\sum_{i=1}^{I} d_i}
+\end{equation}
+
+Esta cantidad debe estar dentro de la ventana de especificación del producto en polvo (típicamente $M \le 0{,}08$ para la estabilidad microbiológica). Estas ecuaciones constituyen un balance de masa estándar de deshidratación de una sola etapa y proporcionan un vínculo directo y auditable entre las cantidades de adquisición de ingredientes crudos y la composición final del polvo \cite{ref:food-dehydration}.
+
+% ---------------------------------------------------------------------------
+\section{Bases de Datos de Productos Alimentarios Etiquetados como Corpus de Recuperación}
+\label{sec:bg-fda}
+% ---------------------------------------------------------------------------
+
+Las bases de datos de productos alimentarios etiquetados a gran escala se utilizan habitualmente como corpus documental para la recuperación de productos alimentarios. Cada registro en dicha base de datos asocia típicamente un producto con un nombre, una categoría, una declaración de ingredientes y valores nutricionales por 100~g. Expresar todas las cantidades nutricionales en una base fija de por 100~g elimina la ambigüedad del tamaño de la porción y permite la comparación directa entre productos con diferentes tamaños de porción. Cuando se indexan para recuperación, los registros se representan tanto como documentos de texto (para búsqueda semántica y léxica sobre nombres y declaraciones de ingredientes) como vectores numéricos de nutrición (para búsqueda de similitud basada en atributos), siguiendo las representaciones descritas en las Secciones~\ref{sec:bg-tfidf} y~\ref{sec:bg-fusion}.
+
+% ===========================================================================
+\chapter{Metodología: De la Ideación a la Optimización de Mezclas en Polvo}
+\label{chap:methodology}
+% ===========================================================================
+
+Este capítulo describe el flujo de trabajo paso a paso utilizado para idear, validar y optimizar mezclas de alimentos en polvo deshidratados. El enfoque integra un módulo de investigación remota impulsado por LLM, una búsqueda local de similitud vectorial respaldada por la base de datos de alimentos de marca de la FDA, un resolutor de ingredientes basado en repositorio y un optimizador multiobjetivo con restricciones. El objetivo es convertir un resumen nutricional legible por humanos en un problema de optimización matemáticamente definido que pueda resolverse de forma consistente y reproducirse en distintas ejecuciones y conjuntos de datos. Los fundamentos teóricos de cada componente están documentados en el Capítulo~1; este capítulo se centra en qué hace cada etapa, qué produce y cómo se conecta con la siguiente.
+
+\section{Visión General del Flujo de Trabajo}
+
+El flujo de trabajo está organizado como un grafo acíclico dirigido de LangGraph, siguiendo el modelo de ejecución descrito en la Sección~1.1. Transforma un resumen nutricional inicial en una mezcla en polvo finalizada y una mezcla cruda lista para deshidratación mediante una secuencia de nodos tipados. Las tareas de investigación se paralelizan dentro del grafo, se fusionan en un nodo de sincronización y luego se convierten en restricciones de optimización a través de una secuencia lineal de resolución y anotación. Esta estructura separa el descubrimiento, la curación y la optimización, lo que mejora la trazabilidad y permite que cada etapa se valide de forma independiente.
+
+La Figura~\ref{fig:langgraph-flow} muestra el flujo de LangGraph de alto nivel. La Figura~\ref{fig:component-architecture} proporciona una vista a nivel de sistema de los módulos del flujo y sus dependencias, destacando cómo la base de datos de alimentos de marca de la FDA y el repositorio de ingredientes alimentan la pila de recuperación local, mientras que el servicio de búsqueda profunda aporta candidatos externos que se fusionan en un único flujo de optimización consciente de restricciones. La Figura~\ref{fig:sequence-pipeline} muestra el orden temporal de las interacciones a lo largo del flujo, trazando el camino desde el resumen nutricional inicial a través de la investigación paralela, la resolución y anotación de restricciones, y finalmente hacia la optimización deshidratada y la emisión de artefactos.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/langgraph\_powder\_blend\_flow.png}
+\caption{DAG de LangGraph para la ideación y optimización de mezclas en polvo.}
+\label{fig:langgraph-flow}
+\end{figure}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/component\_architecture.png}
+\caption{Diagrama de componentes de la metodología de mezclas en polvo.}
+\label{fig:component-architecture}
+\end{figure}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/sequence\_pipeline.png}
+\caption{Diagrama de secuencia del flujo de optimización de extremo a extremo.}
+\label{fig:sequence-pipeline}
+\end{figure}
+
+\section{Paso 1: Definición del Resumen Nutricional}
+
+El proceso comienza con una declaración de requisitos concisa elaborada por el formulador del producto o el nutricionista. Cubre los macronutrientes objetivo (proteína, grasa, carbohidratos, fibra), los objetivos de humedad para el polvo final, un límite o precio objetivo de coste por 100~g y etiquetas dietéticas opcionales como vegano o sin gluten.
+
+Estas entradas se empaquetan en un objeto estructurado \texttt{DeepSearchRequest} (Listado~\ref{lst:deepsearch-request}) y se convierten en las entradas compartidas para las etapas de investigación y optimización. Los objetivos y límites numéricos se normalizan a una base por 100~g tal como se describe en la Sección~1.3, asegurando que toda la validación posterior sea coherente con los estándares de etiquetado nutricional. Los objetivos de coste se expresan en términos de masa de ingrediente crudo usando la formulación de la Sección~1.3, de modo que la adquisición y la ejecución de laboratorio comparten la misma referencia.
+
+La Figura~\ref{fig:step1-brief} ilustra el flujo de normalización del resumen, mostrando cómo las entradas humanas se validan, convierten de unidades y empaquetan en un objeto de solicitud y un paquete de restricciones.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step1\_nutritional\_brief.png}
+\caption{Paso 1: normalización del resumen nutricional y estructuración de la solicitud.}
+\label{fig:step1-brief}
+\end{figure}
+
+\begin{lstlisting}[language=Python,caption={Estructura de DeepSearchRequest utilizada para guiar la investigación y las restricciones.},label={lst:deepsearch-request}]
+class DeepSearchRequest(BaseModel):
+  query: str
+  locale: str = "en-US"
+  dietary_tags: List[str] = []
+  max_ingredients: int = 6
+  max_recipes: int = 4
+\end{lstlisting}
+
+\section{Paso 2: Iniciar el Entorno de Ejecución de LangGraph}
+
+Un entorno de ejecución de LangGraph orquesta el flujo utilizando el modelo de ejecución DAG de la Sección~1.1. Ejecuta los nodos de investigación remota y local en paralelo, fusiona sus salidas en una barrera de sincronización y luego ejecuta la resolución, la anotación de restricciones y la optimización en una secuencia lineal. El entorno de ejecución impone el orden del DAG, garantiza que la salida de cada nodo esté tipada y mantiene una traza de ejecución determinista que puede registrarse y auditarse \cite{ref:langgraph}.
+
+La Figura~\ref{fig:step2-runtime} detalla la lógica de orquestación, destacando las ramas de investigación paralelas, la barrera de fusión y las etapas descendentes serializadas.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step2\_langgraph\_runtime.png}
+\caption{Paso 2: ejecución del entorno de LangGraph y sincronización.}
+\label{fig:step2-runtime}
+\end{figure}
+
+\section{Paso 3: Nodo de Búsqueda Profunda OpenAI (Investigación Remota)}
+
+El nodo de investigación remota amplía el espacio de búsqueda de candidatos más allá del conjunto de datos local consultando la web en busca de tendencias de ingredientes, referencias de productos y perspectivas relacionadas con la deshidratación. Opera en tres etapas. Primero, una fase de planificación genera instrucciones de investigación de alta especificidad a partir del resumen nutricional. Segundo, una fase de investigación profunda ejecuta búsquedas web y de ficheros a través de la API de Respuestas de OpenAI, produciendo una narrativa con citas. Tercero, una fase de formateo convierte la narrativa en un payload JSON estructurado que contiene ideas de ingredientes con puntuaciones de factibilidad, recetas comparables con justificación de similitud y perspectivas accionables con citas de fuentes \cite{ref:deepsearch,ref:openai-responses}.
+
+Las puntuaciones de factibilidad se normalizan a $[0,1]$ para soportar una clasificación consistente entre fuentes heterogéneas. El paso proporciona señales cualitativas ---combinaciones de ingredientes, consideraciones de deshidratación, contexto de mercado--- que luego se convierten en listas de candidatos y se usan para guiar la anotación de restricciones.
+
+La Figura~\ref{fig:step3-deepsearch} visualiza el flujo de investigación remota de tres etapas.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step3\_deepsearch\_remote.png}
+\caption{Paso 3: etapas del flujo de búsqueda profunda remota.}
+\label{fig:step3-deepsearch}
+\end{figure}
+
+\section{Paso 4: Nodo de Recetas Similares en Base de Datos Vectorial (Recuperación Local)}
+
+En paralelo con el Paso 3, un módulo de recuperación local identifica productos análogos e ingredientes que co-ocurren frecuentemente a partir de bases de datos vectoriales en disco. El módulo ejecuta una búsqueda híbrida que combina similitud textual semántica, similitud de vector nutricional y relevancia léxica TF-IDF, fusionadas en una única puntuación tal como se describe en la Sección~\ref{sec:bg-fusion}.
+
+\subsection*{Corpus de Entrada: Base de Datos de Alimentos de Marca de la FDA}
+
+El corpus de recuperación es la base de datos de alimentos de marca FoodData Central de la FDA, que contiene aproximadamente 450\,000 productos alimentarios comerciales etiquetados con nombres de productos, categorías, texto de declaraciones de ingredientes y valores nutricionales estandarizados por 100~g \cite{ref:fda}. La amplitud de este conjunto de datos proporciona una cobertura amplia de formulaciones industriales reales en diversas categorías alimentarias, lo que lo hace muy adecuado como corpus de recuperación para el descubrimiento de ingredientes. La Tabla~\ref{tab:fda-columns} lista los campos utilizados para construir el índice de texto y los vectores de nutrición.
+
+\begin{table}[!h]
+\centering
+\begin{tabular}{ll}
+\hline
+\textbf{Columna} & \textbf{Descripción} \\
+\hline
+id & Identificador FDA/FDC \\
+name & Nombre del producto de marca \\
+category & Categoría del producto \\
+ingredients & Texto de la declaración de ingredientes \\
+protein\_g\_per\_100g & Proteína (g/100g) \\
+fat\_g\_per\_100g & Grasa (g/100g) \\
+carbohydrate\_g\_per\_100g & Carbohidratos (g/100g) \\
+fiber\_g\_per\_100g & Fibra (g/100g) \\
+energy\_kcal\_per\_100g & Energía (kcal/100g) \\
+calcium\_mg\_per\_100g & Calcio (mg/100g) \\
+iron\_mg\_per\_100g & Hierro (mg/100g) \\
+vitamin\_a\_iu\_per\_100g & Vitamina A (UI/100g) \\
+vitamin\_c\_mg\_per\_100g & Vitamina C (mg/100g) \\
+\hline
+\end{tabular}
+\caption{Campos de la base de datos de alimentos de marca de la FDA utilizados para construir el índice de texto y los vectores de nutrición.}
+\label{tab:fda-columns}
+\end{table}
+
+\subsection*{Construcción del Índice e Implementación de la Recuperación}
+
+Los campos de texto \texttt{name}, \texttt{category} e \texttt{ingredients} se concatenan en una única cadena por registro, se convierten a minúsculas y se eliminan los signos de puntuación. Para la vía TF-IDF, los tokens se lematizan adicionalmente con WordNet. La recuperación semántica usa el modelo de embedding \texttt{ibm-granite/granite-embedding-small-english-r2} con embeddings normalizados en $\ell_2$ almacenados en una colección de ChromaDB, de modo que los cálculos de similitud se reducen al producto interior descrito en la Sección~\ref{sec:bg-tfidf}. El índice TF-IDF se construye con \texttt{sklearn.feature\_extraction.text.TfidfVectorizer} usando características a nivel de palabra, palabras vacías en inglés, unigramas y bigramas (rango de ngram $(1,2)$), un límite de vocabulario de 4\,096 y una frecuencia de documento mínima de~2; el vocabulario ajustado y los pesos IDF se persisten con \texttt{joblib} \cite{ref:sklearn,ref:granite}. Los vectores de nutrición siguen el esquema de la Sección~\ref{sec:bg-fusion}, se estandarizan con un \texttt{StandardScaler} ajustado y se almacenan en una colección ChromaDB separada para la recuperación consciente de la nutrición. Las clasificaciones finales de candidatos combinan las tres señales usando pesos de mezcla $\alpha$, $\beta$, $\gamma$ (Ecuación~\ref{eq:score-fusion}).
+
+La intuición geométrica detrás de este paso de recuperación se ilustra en la Figura~\ref{fig:latent-space} de la Sección~1.2.1. La Figura~\ref{fig:step4-retrieval} muestra el flujo completo de recuperación local, mostrando las vías semántica y TF-IDF paralelas, la fusión de puntuaciones y la reclasificación. La Figura~\ref{fig:local-retrieval} proporciona un resumen de recuperación de ejemplo: para una consulta de polvo alto en proteínas, las puntuaciones de similitud típicamente se agrupan en el rango 0,55--0,75, las categorías dominantes son Proteína, Grano y Fruta/Verdura, y los términos de ingredientes más frecuentes incluyen aislados de proteína, harinas de avena y componentes de fruta seca.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step4\_vector\_retrieval.png}
+\caption{Paso 4: recuperación híbrida semántica y TF-IDF con fusión de puntuaciones.}
+\label{fig:step4-retrieval}
+\end{figure}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/placeholder\_local\_retrieval\_summary.png}
+\caption{Resumen de recuperación local de ejemplo: distribución de puntuaciones, categorías principales y términos de ingredientes frecuentes.}
+\label{fig:local-retrieval}
+\end{figure}
+
+\section{Paso 5: Nodo de Fusión de Perspectivas}
+
+Los dos flujos de investigación se reconcilian en un conjunto unificado de candidatos. El fusionador elimina los duplicados de ingredientes y recetas, resuelve los conflictos de nomenclatura priorizando los candidatos con puntuaciones de factibilidad más altas y citas más claras, y preserva la diversidad para evitar el estrechamiento prematuro del espacio de búsqueda. La salida es una lista de candidatos única y consistente lista para el mapeo de repositorio \cite{ref:deepsearch}.
+
+La Figura~\ref{fig:step5-merge} muestra cómo los flujos de investigación paralelos convergen, destacando los pasos de deduplicación, reconciliación y priorización.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step5\_insight\_merge.png}
+\caption{Paso 5: fusión de perspectivas y reconciliación de candidatos.}
+\label{fig:step5-merge}
+\end{figure}
+
+\section{Paso 6: Nodo Resolutor (Mapeo al Repositorio)}
+
+Los candidatos fusionados se mapean al repositorio interno de ingredientes para asegurar que cada elemento tenga un identificador estable y un perfil nutricional y de coste completo. El patrón de repositorio desacopla los modelos de dominio de los formatos de almacenamiento, lo que permite intercambiar backends de CSV, base de datos o API sin cambiar la lógica de optimización \cite{ref:repository-pattern}. El resolutor hace coincidir los nombres de candidatos externos con las entradas del repositorio interno, propone reemplazos para los elementos no resueltos y normaliza la nomenclatura y las categorías a los estándares del repositorio.
+
+La Figura~\ref{fig:step6-resolver} ilustra la lógica del resolutor, incluyendo la coincidencia de nombres, la asignación de identificadores y el manejo de reemplazos.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step6\_resolver\_mapping.png}
+\caption{Paso 6: mapeo del resolutor y manejo de reemplazos.}
+\label{fig:step6-resolver}
+\end{figure}
+
+\section{Paso 7: Nodo Anotador de Restricciones}
+
+Cada ingrediente resuelto recibe límites explícitos y restricciones de factibilidad. Los límites de ingredientes establecen los gramos mínimos y máximos permitidos para cada componente, los indicadores de exclusión forzada eliminan los elementos incompatibles, y las restricciones de humedad se derivan de los datos de rendimiento de deshidratación usando el modelo de balance de masa de la Sección~\ref{sec:bg-dehydration}. La formulación completa de restricciones ---límites de variables de decisión, indicadores de inclusión y desigualdad de humedad--- se describe en la Sección~\ref{sec:bg-optimization}.
+
+Se aplican comprobaciones de factibilidad antes de invocar al solucionador para detectar formulaciones imposibles de forma temprana, presentar las violaciones de restricciones de forma legible y evitar llamadas al solucionador desperdiciadas.
+
+La Figura~\ref{fig:step7-constraints} detalla el flujo de anotación de restricciones.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step7\_constraint\_annotator.png}
+\caption{Paso 7: anotación de restricciones y comprobaciones de factibilidad.}
+\label{fig:step7-constraints}
+\end{figure}
+
+\section{Paso 8: Nodo de Optimización (RecipeOptimizerDehydratedFixed)}
+
+El optimizador recibe el conjunto de ingredientes resuelto y anotado y calcula la mezcla final seleccionando las cantidades de ingredientes crudos y evaluando el resultado deshidratado. Las variables de decisión son las masas crudas $r_i$; la aptitud se evalúa sobre el producto deshidratado usando el modelo de rendimiento $d_i = r_i \cdot y_i$ de la Sección~\ref{sec:bg-dehydration}, lo que significa que el optimizador trabaja en el espacio de masa cruda mientras los objetivos y restricciones operan sobre el producto deshidratado.
+
+La aptitud multiobjetivo se calcula con la función de deseabilidad compuesta de la Ecuación~(\ref{eq:composite-desirability}) de la Sección~\ref{sec:bg-desirability}. Los objetivos principales incluyen cumplir los rangos de macronutrientes por 100~g, mantener la humedad dentro de la especificación y minimizar el coste. La proteína y la fibra tienen pesos de importancia más altos (1,5 y 1,2, respectivamente) en relación con otros objetivos (peso 1,0). Las violaciones de restricciones se penalizan con una reducción del 95\% de la puntuación de deseabilidad compuesta, manteniendo la magnitud de la penalización consistente independientemente de la escala del objetivo. El solucionador utiliza un algoritmo genético para la exploración global seguido de descenso de gradiente L-BFGS-B para el refinamiento local, siguiendo la estrategia no lineal descrita en la Sección~\ref{sec:bg-optimization}. Se devuelven tanto la mezcla deshidratada (para formulación y etiquetado) como las cargas de ingredientes crudos (para adquisición y ejecución de deshidratación).
+
+La Figura~\ref{fig:step8-optimizer} visualiza el flujo de optimización. El cumplimiento de macronutrientes y el desglose de contribución de ingredientes para una formulación de mezcla proteica de jardín de ejemplo se discuten en la Sección~\ref{sec:bg-desirability} y se muestran en las Figuras~\ref{fig:macro-targets} y~\ref{fig:ingredient-contrib}.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step8\_optimizer.png}
+\caption{Paso 8: flujo de optimización y salidas del solucionador.}
+\label{fig:step8-optimizer}
+\end{figure}
+
+\section{Paso 9: Emisión de Artefactos Finales}
+
+El flujo emite tres artefactos: una formulación de mezcla en polvo optimizada (cantidades deshidratadas por 100~g), una carga de ingredientes crudos lista para deshidratación (cantidades crudas para uso en laboratorio) y justificación de apoyo con citas de investigación que vinculan las decisiones de formulación con la evidencia remota y local recopilada en los Pasos 3 y 4. Estas salidas son adecuadas para la formulación de prototipos, la validación en laboratorio y la integración en flujos de trabajo de diseño de productos posteriores. La inclusión de citas permite una trazabilidad de la investigación transparente que puede auditarse cuando las formulaciones cambian \cite{ref:deepsearch}.
+
+La Figura~\ref{fig:step9-emission} resume cómo se empaquetan los artefactos finales.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/step9\_emission.png}
+\caption{Paso 9: empaquetado y emisión de artefactos finales.}
+\label{fig:step9-emission}
+\end{figure}
+
+\section{Reproducibilidad y Trazabilidad}
+
+Los pasos de investigación incluyen citas y pueden volver a ejecutarse con los mismos parámetros de consulta y configuraciones del modelo. La recuperación local depende de almacenes vectoriales versionados guardados en la carpeta de datos, lo que permite resultados de búsqueda reproducibles. Los datos de ingredientes se gestionan a través de un patrón de repositorio para garantizar un acceso consistente y la capacidad de prueba en diferentes backends de almacenamiento. Las ejecuciones de optimización se registran con conjuntos de restricciones, pesos de objetivos y configuraciones del solucionador para que cualquier resultado pueda reproducirse o compararse con alternativas con distintas especificaciones del resumen \cite{ref:optimization}.
+
+La Figura~\ref{fig:repro-trace} visualiza la cadena de procedencia desde las fuentes de datos hasta las salidas del solucionador.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/reproducibility\_traceability.png}
+\caption{Flujo de reproducibilidad y trazabilidad.}
+\label{fig:repro-trace}
+\end{figure}
+
+\section{Notas sobre el Alcance}
+
+Este flujo se centra en la ideación y la optimización nutricional. Los ensayos sensoriales, la validación del procesamiento, las pruebas de vida útil y la revisión regulatoria son fases de validación separadas que introducen restricciones empíricas ---sabor, textura, estabilidad y cumplimiento normativo--- no capturadas por el modelo de optimización actual. La formulación optimizada es una entrada a esas fases, no un sustituto de ellas \cite{ref:food-dehydration}.
+
+La Figura~\ref{fig:scope-validation} describe las fases de validación posteriores, posicionando la salida de la optimización como punto de partida para las pruebas empíricas.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\textwidth]{../diagrams/notes\_scope\_validation.png}
+\caption{Límites del alcance y fases de validación más allá de la optimización.}
+\label{fig:scope-validation}
+\end{figure}
+
+\begin{thebibliography}{9}
+\bibitem{ref:langgraph} Referencia de marcador de posición para la orquestación con LangGraph.
+\bibitem{ref:overview-flow} Referencia de marcador de posición para el diagrama de flujo general.
+\bibitem{ref:overview-dag} Referencia de marcador de posición para la orquestación DAG.
+\bibitem{ref:overview-traceability} Referencia de marcador de posición para la visión general de trazabilidad.
+\bibitem{ref:overview-components} Referencia de marcador de posición para la arquitectura de componentes.
+\bibitem{ref:overview-sequence} Referencia de marcador de posición para el diagrama de secuencia.
+\bibitem{ref:deepsearch} Referencia de marcador de posición para el flujo de investigación profunda.
+\bibitem{ref:openai-responses} Referencia de marcador de posición para la API de Respuestas de OpenAI.
+\bibitem{ref:vector-search} Referencia de marcador de posición para la recuperación en bases de datos vectoriales.
+\bibitem{ref:tfidf} Referencia de marcador de posición para la recuperación TF-IDF.
+\bibitem{ref:cosine} Referencia de marcador de posición para la similitud coseno.
+\bibitem{ref:nutrition} Referencia de marcador de posición para la normalización nutricional y el etiquetado.
+\bibitem{ref:sklearn} Referencia de marcador de posición para el vectorizador TF-IDF de scikit-learn.
+\bibitem{ref:granite} Referencia de marcador de posición para el modelo de embedding IBM Granite.
+\bibitem{ref:fda} Referencia de marcador de posición para la base de datos de alimentos de marca de la FDA.
+\bibitem{ref:food-dehydration} Referencia de marcador de posición para la deshidratación y el modelado de rendimiento.
+\bibitem{ref:optimization} Referencia de marcador de posición para la optimización con restricciones en la formulación de dietas.
+\bibitem{ref:repository-pattern} Referencia de marcador de posición para el patrón de repositorio en arquitectura de software.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,13 @@
+
+reflex==0.8.20
+litellm>=1.52.0
+python-dotenv>=1.0.1
+openai>=1.51.0
+ijson>=3.2.3
+langchain>=0.2.5
+langchain-community>=0.2.5
+langchain-huggingface>=0.0.3
+langchain-chroma>=0.1.1
+chromadb>=0.5.4
+huggingface-hub>=0.24.0
+scikit-learn>=1.4.0

@@ -1,0 +1,1167 @@
+{
+  "thread_id": "run-20260330-214206",
+  "timestamp": "2026-03-30T21:59:00.616273",
+  "brief": "Vegan high-protein blend, max $10/100g, 5-7 ingredients",
+  "next": [],
+  "error": "Type is not msgpack serializable: DeepSearchResponse",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/andres/Documents/09_Maria/workflows/run_powder_blend.py\", line 156, in run\n    final_state = workflow.invoke(initial, config)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py\", line 3071, in invoke\n    for chunk in self.stream(\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py\", line 2582, in stream\n    with SyncPregelLoop(\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/_loop.py\", line 1138, in __exit__\n    return self.stack.__exit__(exc_type, exc_value, traceback)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/miniconda3/lib/python3.12/contextlib.py\", line 610, in __exit__\n    raise exc_details[1]\n  File \"/home/andres/miniconda3/lib/python3.12/contextlib.py\", line 595, in __exit__\n    if cb(*exc_details):\n       ^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/_executor.py\", line 117, in __exit__\n    task.result()\n  File \"/home/andres/miniconda3/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/miniconda3/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/pregel/_executor.py\", line 80, in done\n    task.result()\n  File \"/home/andres/miniconda3/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/miniconda3/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/home/andres/miniconda3/lib/python3.12/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/checkpoint/memory/__init__.py\", line 406, in put_writes\n    self.serde.dumps_typed(v),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/checkpoint/serde/jsonplus.py\", line 241, in dumps_typed\n    raise exc\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/checkpoint/serde/jsonplus.py\", line 237, in dumps_typed\n    return \"msgpack\", _msgpack_enc(obj)\n                      ^^^^^^^^^^^^^^^^^\n  File \"/home/andres/Documents/09_Maria/.venv/lib/python3.12/site-packages/langgraph/checkpoint/serde/jsonplus.py\", line 804, in _msgpack_enc\n    return ormsgpack.packb(data, default=_msgpack_default, option=_option)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Type is not msgpack serializable: DeepSearchResponse\n",
+  "state": {
+    "criteria_prompt": "Vegan high-protein blend, max $10/100g, 5-7 ingredients",
+    "criteria": {
+      "nutritional_targets": {
+        "min_protein_g": 20.0,
+        "max_protein_g": null,
+        "min_fat_g": null,
+        "max_fat_g": null,
+        "min_carbohydrate_g": null,
+        "max_carbohydrate_g": null,
+        "min_fiber_g": null,
+        "max_fiber_g": null,
+        "min_water_g": null,
+        "max_water_g": null,
+        "min_energy_kcal": null,
+        "max_energy_kcal": null,
+        "min_calcium_mg": null,
+        "min_iron_mg": null,
+        "min_vitamin_a_iu": null,
+        "min_vitamin_c_mg": null
+      },
+      "flavor_targets": null,
+      "cost_constraints": {
+        "max_cost_per_kg": 100.0,
+        "max_cost_per_100g": 10.0,
+        "target_cost_per_kg": null,
+        "cost_weight": 1.0
+      },
+      "ingredient_constraints": {
+        "mandatory_ingredient_ids": [
+          {
+            "ingredient_id": "33",
+            "min_quantity_g": null,
+            "max_quantity_g": null
+          },
+          {
+            "ingredient_id": "68a1bf94-37fc-4d9f-af6f-cc6afaf3a89b",
+            "min_quantity_g": 0.0,
+            "max_quantity_g": 100.0
+          },
+          {
+            "ingredient_id": "32",
+            "min_quantity_g": null,
+            "max_quantity_g": null
+          },
+          {
+            "ingredient_id": "cabdfd94-a69b-48b9-9509-83212502bed0",
+            "min_quantity_g": 0.0,
+            "max_quantity_g": 100.0
+          },
+          {
+            "ingredient_id": "43",
+            "min_quantity_g": null,
+            "max_quantity_g": null
+          },
+          {
+            "ingredient_id": "429f3819-d66a-479d-ad5a-56e31769b411",
+            "min_quantity_g": 0.1,
+            "max_quantity_g": 0.5
+          }
+        ],
+        "forbidden_ingredient_ids": [],
+        "allowed_categories": null,
+        "min_ingredients": 5,
+        "max_ingredients": 7,
+        "min_quantity_g": 0.0,
+        "max_quantity_g": 100.0
+      },
+      "objectives": {
+        "nutrition_weight": 1.0,
+        "cost_weight": 1.0,
+        "flavor_weight": 0.0
+      },
+      "target_recipe_weight_g": 100.0
+    },
+    "target_moisture_percent": 5.0,
+    "resolved_ingredients": [
+      {
+        "id": "33",
+        "name": "Pea Protein Isolate",
+        "category": "Protein Powder",
+        "nutritional_profile": {
+          "macronutrients": {
+            "protein_g": 85.0,
+            "fat_g": 2.0,
+            "carbohydrate_g": 4.0,
+            "fiber_g": 3.0,
+            "energy_kcal": 380.0,
+            "water_g": 9.0
+          },
+          "micronutrients": {
+            "calcium_mg": 80.0,
+            "iron_mg": 6.5,
+            "vitamin_a_iu": 0.0,
+            "vitamin_c_mg": 0.0
+          }
+        },
+        "flavor_profile": {
+          "sweetness_score": 0.6,
+          "bitterness_score": 0.8,
+          "umami_score": 3.2,
+          "sourness_score": 0.1,
+          "saltiness_score": 0.4,
+          "aroma_intensity": 3.1,
+          "texture_profile": "powdery_grainy"
+        },
+        "cost_per_kg_usd": 32.0,
+        "process_constraints": {
+          "min_qty_per_100_g": null,
+          "max_qty_per_100_g": null
+        },
+        "sources": [
+          "nan"
+        ]
+      },
+      {
+        "id": "68a1bf94-37fc-4d9f-af6f-cc6afaf3a89b",
+        "name": "Rice Protein (Organic)",
+        "category": "Protein",
+        "nutritional_profile": {
+          "macronutrients": {
+            "protein_g": 80.0,
+            "fat_g": 4.0,
+            "carbohydrate_g": 10.0,
+            "fiber_g": 0.0,
+            "energy_kcal": 400.0,
+            "water_g": 6.0
+          },
+          "micronutrients": {
+            "calcium_mg": 50.0,
+            "iron_mg": 5.0,
+            "vitamin_a_iu": 0.0,
+            "vitamin_c_mg": 0.0
+          }
+        },
+        "flavor_profile": {
+          "sweetness_score": 1.0,
+          "bitterness_score": 1.0,
+          "umami_score": 2.0,
+          "sourness_score": 0.0,
+          "saltiness_score": 0.0,
+          "aroma_intensity": 2.0,
+          "texture_profile": "Slightly gritty if not finely milled"
+        },
+        "cost_per_kg_usd": 10.0,
+        "process_constraints": {
+          "min_qty_per_100_g": 0.0,
+          "max_qty_per_100_g": 100.0
+        },
+        "sources": [
+          "USDA FoodData Central",
+          "Manufacturer specifications",
+          "Market data reports"
+        ]
+      },
+      {
+        "id": "32",
+        "name": "Soy Protein Isolate",
+        "category": "Protein Powder",
+        "nutritional_profile": {
+          "macronutrients": {
+            "protein_g": 88.0,
+            "fat_g": 0.5,
+            "carbohydrate_g": 3.0,
+            "fiber_g": 2.0,
+            "energy_kcal": 370.0,
+            "water_g": 8.5
+          },
+          "micronutrients": {
+            "calcium_mg": 200.0,
+            "iron_mg": 8.0,
+            "vitamin_a_iu": 0.0,
+            "vitamin_c_mg": 0.0
+          }
+        },
+        "flavor_profile": {
+          "sweetness_score": 0.5,
+          "bitterness_score": 1.2,
+          "umami_score": 4.8,
+          "sourness_score": 0.1,
+          "saltiness_score": 0.5,
+          "aroma_intensity": 2.8,
+          "texture_profile": "powdery_fine"
+        },
+        "cost_per_kg_usd": 28.0,
+        "process_constraints": {
+          "min_qty_per_100_g": null,
+          "max_qty_per_100_g": null
+        },
+        "sources": [
+          "nan"
+        ]
+      },
+      {
+        "id": "cabdfd94-a69b-48b9-9509-83212502bed0",
+        "name": "Hemp Protein Powder",
+        "category": "Protein",
+        "nutritional_profile": {
+          "macronutrients": {
+            "protein_g": 49.0,
+            "fat_g": 11.0,
+            "carbohydrate_g": 20.0,
+            "fiber_g": 20.0,
+            "energy_kcal": 400.0,
+            "water_g": 20.0
+          },
+          "micronutrients": {
+            "calcium_mg": 70.0,
+            "iron_mg": 12.0,
+            "vitamin_a_iu": 5000.0,
+            "vitamin_c_mg": 0.0
+          }
+        },
+        "flavor_profile": {
+          "sweetness_score": 1.0,
+          "bitterness_score": 3.0,
+          "umami_score": 2.0,
+          "sourness_score": 1.0,
+          "saltiness_score": 1.0,
+          "aroma_intensity": 4.0,
+          "texture_profile": "Earthy, nutty, grassy flavor with somewhat gritty texture"
+        },
+        "cost_per_kg_usd": 25.0,
+        "process_constraints": {
+          "min_qty_per_100_g": 0.0,
+          "max_qty_per_100_g": 100.0
+        },
+        "sources": [
+          "Web research context provided"
+        ]
+      },
+      {
+        "id": "43",
+        "name": "Flaxseed Meal",
+        "category": "Seed Powder",
+        "nutritional_profile": {
+          "macronutrients": {
+            "protein_g": 18.3,
+            "fat_g": 42.2,
+            "carbohydrate_g": 28.9,
+            "fiber_g": 27.3,
+            "energy_kcal": 534.0,
+            "water_g": 10.599999999999994
+          },
+          "micronutrients": {
+            "calcium_mg": 255.0,
+            "iron_mg": 5.7,
+            "vitamin_a_iu": 0.0,
+            "vitamin_c_mg": 0.6
+          }
+        },
+        "flavor_profile": {
+          "sweetness_score": 0.3,
+          "bitterness_score": 0.9,
+          "umami_score": 1.8,
+          "sourness_score": 0.2,
+          "saltiness_score": 0.2,
+          "aroma_intensity": 4.8,
+          "texture_profile": "powdery_nutty"
+        },
+        "cost_per_kg_usd": 7.5,
+        "process_constraints": {
+          "min_qty_per_100_g": null,
+          "max_qty_per_100_g": null
+        },
+        "sources": [
+          "nan"
+        ]
+      },
+      {
+        "id": "429f3819-d66a-479d-ad5a-56e31769b411",
+        "name": "Xanthan Gum",
+        "category": "Supplement",
+        "nutritional_profile": {
+          "macronutrients": {
+            "protein_g": 0.0,
+            "fat_g": 0.0,
+            "carbohydrate_g": 90.0,
+            "fiber_g": 85.0,
+            "energy_kcal": 333.0,
+            "water_g": 10.0
+          },
+          "micronutrients": {
+            "calcium_mg": 0.0,
+            "iron_mg": 0.0,
+            "vitamin_a_iu": 0.0,
+            "vitamin_c_mg": 0.0
+          }
+        },
+        "flavor_profile": {
+          "sweetness_score": 0.0,
+          "bitterness_score": 0.0,
+          "umami_score": 0.0,
+          "sourness_score": 0.0,
+          "saltiness_score": 0.0,
+          "aroma_intensity": 0.0,
+          "texture_profile": "Thickening, stabilizing, viscous, shear-thinning"
+        },
+        "cost_per_kg_usd": 17.5,
+        "process_constraints": {
+          "min_qty_per_100_g": 0.1,
+          "max_qty_per_100_g": 0.5
+        },
+        "sources": [
+          "Web research context provided"
+        ]
+      }
+    ],
+    "base_recipe": {
+      "name": "Seed Raw Blend",
+      "ingredients": [
+        {
+          "ingredient": {
+            "id": "33",
+            "name": "Pea Protein Isolate",
+            "category": "Protein Powder",
+            "nutritional_profile": {
+              "macronutrients": {
+                "protein_g": 85.0,
+                "fat_g": 2.0,
+                "carbohydrate_g": 4.0,
+                "fiber_g": 3.0,
+                "energy_kcal": 380.0,
+                "water_g": 9.0
+              },
+              "micronutrients": {
+                "calcium_mg": 80.0,
+                "iron_mg": 6.5,
+                "vitamin_a_iu": 0.0,
+                "vitamin_c_mg": 0.0
+              }
+            },
+            "flavor_profile": {
+              "sweetness_score": 0.6,
+              "bitterness_score": 0.8,
+              "umami_score": 3.2,
+              "sourness_score": 0.1,
+              "saltiness_score": 0.4,
+              "aroma_intensity": 3.1,
+              "texture_profile": "powdery_grainy"
+            },
+            "cost_per_kg_usd": 32.0,
+            "process_constraints": {
+              "min_qty_per_100_g": null,
+              "max_qty_per_100_g": null
+            },
+            "sources": [
+              "nan"
+            ]
+          },
+          "quantity_g": 50.0
+        },
+        {
+          "ingredient": {
+            "id": "68a1bf94-37fc-4d9f-af6f-cc6afaf3a89b",
+            "name": "Rice Protein (Organic)",
+            "category": "Protein",
+            "nutritional_profile": {
+              "macronutrients": {
+                "protein_g": 80.0,
+                "fat_g": 4.0,
+                "carbohydrate_g": 10.0,
+                "fiber_g": 0.0,
+                "energy_kcal": 400.0,
+                "water_g": 6.0
+              },
+              "micronutrients": {
+                "calcium_mg": 50.0,
+                "iron_mg": 5.0,
+                "vitamin_a_iu": 0.0,
+                "vitamin_c_mg": 0.0
+              }
+            },
+            "flavor_profile": {
+              "sweetness_score": 1.0,
+              "bitterness_score": 1.0,
+              "umami_score": 2.0,
+              "sourness_score": 0.0,
+              "saltiness_score": 0.0,
+              "aroma_intensity": 2.0,
+              "texture_profile": "Slightly gritty if not finely milled"
+            },
+            "cost_per_kg_usd": 10.0,
+            "process_constraints": {
+              "min_qty_per_100_g": 0.0,
+              "max_qty_per_100_g": 100.0
+            },
+            "sources": [
+              "USDA FoodData Central",
+              "Manufacturer specifications",
+              "Market data reports"
+            ]
+          },
+          "quantity_g": 50.0
+        },
+        {
+          "ingredient": {
+            "id": "32",
+            "name": "Soy Protein Isolate",
+            "category": "Protein Powder",
+            "nutritional_profile": {
+              "macronutrients": {
+                "protein_g": 88.0,
+                "fat_g": 0.5,
+                "carbohydrate_g": 3.0,
+                "fiber_g": 2.0,
+                "energy_kcal": 370.0,
+                "water_g": 8.5
+              },
+              "micronutrients": {
+                "calcium_mg": 200.0,
+                "iron_mg": 8.0,
+                "vitamin_a_iu": 0.0,
+                "vitamin_c_mg": 0.0
+              }
+            },
+            "flavor_profile": {
+              "sweetness_score": 0.5,
+              "bitterness_score": 1.2,
+              "umami_score": 4.8,
+              "sourness_score": 0.1,
+              "saltiness_score": 0.5,
+              "aroma_intensity": 2.8,
+              "texture_profile": "powdery_fine"
+            },
+            "cost_per_kg_usd": 28.0,
+            "process_constraints": {
+              "min_qty_per_100_g": null,
+              "max_qty_per_100_g": null
+            },
+            "sources": [
+              "nan"
+            ]
+          },
+          "quantity_g": 50.0
+        },
+        {
+          "ingredient": {
+            "id": "cabdfd94-a69b-48b9-9509-83212502bed0",
+            "name": "Hemp Protein Powder",
+            "category": "Protein",
+            "nutritional_profile": {
+              "macronutrients": {
+                "protein_g": 49.0,
+                "fat_g": 11.0,
+                "carbohydrate_g": 20.0,
+                "fiber_g": 20.0,
+                "energy_kcal": 400.0,
+                "water_g": 20.0
+              },
+              "micronutrients": {
+                "calcium_mg": 70.0,
+                "iron_mg": 12.0,
+                "vitamin_a_iu": 5000.0,
+                "vitamin_c_mg": 0.0
+              }
+            },
+            "flavor_profile": {
+              "sweetness_score": 1.0,
+              "bitterness_score": 3.0,
+              "umami_score": 2.0,
+              "sourness_score": 1.0,
+              "saltiness_score": 1.0,
+              "aroma_intensity": 4.0,
+              "texture_profile": "Earthy, nutty, grassy flavor with somewhat gritty texture"
+            },
+            "cost_per_kg_usd": 25.0,
+            "process_constraints": {
+              "min_qty_per_100_g": 0.0,
+              "max_qty_per_100_g": 100.0
+            },
+            "sources": [
+              "Web research context provided"
+            ]
+          },
+          "quantity_g": 50.0
+        },
+        {
+          "ingredient": {
+            "id": "43",
+            "name": "Flaxseed Meal",
+            "category": "Seed Powder",
+            "nutritional_profile": {
+              "macronutrients": {
+                "protein_g": 18.3,
+                "fat_g": 42.2,
+                "carbohydrate_g": 28.9,
+                "fiber_g": 27.3,
+                "energy_kcal": 534.0,
+                "water_g": 10.599999999999994
+              },
+              "micronutrients": {
+                "calcium_mg": 255.0,
+                "iron_mg": 5.7,
+                "vitamin_a_iu": 0.0,
+                "vitamin_c_mg": 0.6
+              }
+            },
+            "flavor_profile": {
+              "sweetness_score": 0.3,
+              "bitterness_score": 0.9,
+              "umami_score": 1.8,
+              "sourness_score": 0.2,
+              "saltiness_score": 0.2,
+              "aroma_intensity": 4.8,
+              "texture_profile": "powdery_nutty"
+            },
+            "cost_per_kg_usd": 7.5,
+            "process_constraints": {
+              "min_qty_per_100_g": null,
+              "max_qty_per_100_g": null
+            },
+            "sources": [
+              "nan"
+            ]
+          },
+          "quantity_g": 50.0
+        },
+        {
+          "ingredient": {
+            "id": "429f3819-d66a-479d-ad5a-56e31769b411",
+            "name": "Xanthan Gum",
+            "category": "Supplement",
+            "nutritional_profile": {
+              "macronutrients": {
+                "protein_g": 0.0,
+                "fat_g": 0.0,
+                "carbohydrate_g": 90.0,
+                "fiber_g": 85.0,
+                "energy_kcal": 333.0,
+                "water_g": 10.0
+              },
+              "micronutrients": {
+                "calcium_mg": 0.0,
+                "iron_mg": 0.0,
+                "vitamin_a_iu": 0.0,
+                "vitamin_c_mg": 0.0
+              }
+            },
+            "flavor_profile": {
+              "sweetness_score": 0.0,
+              "bitterness_score": 0.0,
+              "umami_score": 0.0,
+              "sourness_score": 0.0,
+              "saltiness_score": 0.0,
+              "aroma_intensity": 0.0,
+              "texture_profile": "Thickening, stabilizing, viscous, shear-thinning"
+            },
+            "cost_per_kg_usd": 17.5,
+            "process_constraints": {
+              "min_qty_per_100_g": 0.1,
+              "max_qty_per_100_g": 0.5
+            },
+            "sources": [
+              "Web research context provided"
+            ]
+          },
+          "quantity_g": 0.3
+        }
+      ],
+      "description": "Baseline raw formulation prior to dehydration"
+    },
+    "optimization_result": {
+      "optimized_recipes": [
+        {
+          "rank": 1,
+          "recipe": {
+            "name": "Seed Raw Blend (Dehydrated)",
+            "ingredients": [
+              {
+                "ingredient": {
+                  "id": "33__dehydrated",
+                  "name": "Pea Protein Isolate (Dehydrated)",
+                  "category": "Protein Powder",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 88.73626373626374,
+                      "fat_g": 2.087912087912088,
+                      "carbohydrate_g": 4.175824175824176,
+                      "fiber_g": 3.1318681318681323,
+                      "energy_kcal": 396.7032967032967,
+                      "water_g": 5.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 83.51648351648352,
+                      "iron_mg": 6.7857142857142865,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 0.6,
+                    "bitterness_score": 0.8,
+                    "umami_score": 3.2,
+                    "sourness_score": 0.1,
+                    "saltiness_score": 0.4,
+                    "aroma_intensity": 3.1,
+                    "texture_profile": "powdery_grainy"
+                  },
+                  "cost_per_kg_usd": 33.40659340659341,
+                  "process_constraints": null,
+                  "sources": []
+                },
+                "quantity_g": 20.383478182958516
+              },
+              {
+                "ingredient": {
+                  "id": "68a1bf94-37fc-4d9f-af6f-cc6afaf3a89b__dehydrated",
+                  "name": "Rice Protein (Organic) (Dehydrated)",
+                  "category": "Protein",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 80.85106382978724,
+                      "fat_g": 4.042553191489362,
+                      "carbohydrate_g": 10.106382978723405,
+                      "fiber_g": 0.0,
+                      "energy_kcal": 404.2553191489362,
+                      "water_g": 5.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 50.53191489361703,
+                      "iron_mg": 5.053191489361702,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 1.0,
+                    "bitterness_score": 1.0,
+                    "umami_score": 2.0,
+                    "sourness_score": 0.0,
+                    "saltiness_score": 0.0,
+                    "aroma_intensity": 2.0,
+                    "texture_profile": "Slightly gritty if not finely milled"
+                  },
+                  "cost_per_kg_usd": 10.106382978723405,
+                  "process_constraints": null,
+                  "sources": []
+                },
+                "quantity_g": 21.055460980198905
+              },
+              {
+                "ingredient": {
+                  "id": "32__dehydrated",
+                  "name": "Soy Protein Isolate (Dehydrated)",
+                  "category": "Protein Powder",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 91.36612021857924,
+                      "fat_g": 0.5191256830601093,
+                      "carbohydrate_g": 3.114754098360656,
+                      "fiber_g": 2.0765027322404372,
+                      "energy_kcal": 384.1530054644809,
+                      "water_g": 5.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 207.65027322404373,
+                      "iron_mg": 8.306010928961749,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 0.5,
+                    "bitterness_score": 1.2,
+                    "umami_score": 4.8,
+                    "sourness_score": 0.1,
+                    "saltiness_score": 0.5,
+                    "aroma_intensity": 2.8,
+                    "texture_profile": "powdery_fine"
+                  },
+                  "cost_per_kg_usd": 29.071038251366122,
+                  "process_constraints": null,
+                  "sources": []
+                },
+                "quantity_g": 20.49547531583191
+              },
+              {
+                "ingredient": {
+                  "id": "cabdfd94-a69b-48b9-9509-83212502bed0__dehydrated",
+                  "name": "Hemp Protein Powder (Dehydrated)",
+                  "category": "Protein",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 58.1875,
+                      "fat_g": 13.0625,
+                      "carbohydrate_g": 23.75,
+                      "fiber_g": 23.75,
+                      "energy_kcal": 475.0,
+                      "water_g": 5.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 83.125,
+                      "iron_mg": 14.25,
+                      "vitamin_a_iu": 5937.5,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 1.0,
+                    "bitterness_score": 3.0,
+                    "umami_score": 2.0,
+                    "sourness_score": 1.0,
+                    "saltiness_score": 1.0,
+                    "aroma_intensity": 4.0,
+                    "texture_profile": "Earthy, nutty, grassy flavor with somewhat gritty texture"
+                  },
+                  "cost_per_kg_usd": 29.6875,
+                  "process_constraints": null,
+                  "sources": []
+                },
+                "quantity_g": 17.91954125974375
+              },
+              {
+                "ingredient": {
+                  "id": "43__dehydrated",
+                  "name": "Flaxseed Meal (Dehydrated)",
+                  "category": "Seed Powder",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 19.446308724832214,
+                      "fat_g": 44.84340044742729,
+                      "carbohydrate_g": 30.710290827740486,
+                      "fiber_g": 29.010067114093957,
+                      "energy_kcal": 567.4496644295301,
+                      "water_g": 5.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 270.97315436241604,
+                      "iron_mg": 6.057046979865771,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.6375838926174495
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 0.3,
+                    "bitterness_score": 0.9,
+                    "umami_score": 1.8,
+                    "sourness_score": 0.2,
+                    "saltiness_score": 0.2,
+                    "aroma_intensity": 4.8,
+                    "texture_profile": "powdery_nutty"
+                  },
+                  "cost_per_kg_usd": 7.96979865771812,
+                  "process_constraints": null,
+                  "sources": []
+                },
+                "quantity_g": 20.025087357763642
+              },
+              {
+                "ingredient": {
+                  "id": "429f3819-d66a-479d-ad5a-56e31769b411__dehydrated",
+                  "name": "Xanthan Gum (Dehydrated)",
+                  "category": "Supplement",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 0.0,
+                      "fat_g": 0.0,
+                      "carbohydrate_g": 95.0,
+                      "fiber_g": 89.72222222222223,
+                      "energy_kcal": 351.5,
+                      "water_g": 5.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 0.0,
+                      "iron_mg": 0.0,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 0.0,
+                    "bitterness_score": 0.0,
+                    "umami_score": 0.0,
+                    "sourness_score": 0.0,
+                    "saltiness_score": 0.0,
+                    "aroma_intensity": 0.0,
+                    "texture_profile": "Thickening, stabilizing, viscous, shear-thinning"
+                  },
+                  "cost_per_kg_usd": 18.47222222222222,
+                  "process_constraints": null,
+                  "sources": []
+                },
+                "quantity_g": 0.1209569035032703
+              }
+            ],
+            "description": "Baseline raw formulation prior to dehydration [Dehydrated]"
+          },
+          "raw_recipe": {
+            "name": "Seed Raw Blend",
+            "ingredients": [
+              {
+                "ingredient": {
+                  "id": "33",
+                  "name": "Pea Protein Isolate",
+                  "category": "Protein Powder",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 85.0,
+                      "fat_g": 2.0,
+                      "carbohydrate_g": 4.0,
+                      "fiber_g": 3.0,
+                      "energy_kcal": 380.0,
+                      "water_g": 9.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 80.0,
+                      "iron_mg": 6.5,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 0.6,
+                    "bitterness_score": 0.8,
+                    "umami_score": 3.2,
+                    "sourness_score": 0.1,
+                    "saltiness_score": 0.4,
+                    "aroma_intensity": 3.1,
+                    "texture_profile": "powdery_grainy"
+                  },
+                  "cost_per_kg_usd": 32.0,
+                  "process_constraints": {
+                    "min_qty_per_100_g": null,
+                    "max_qty_per_100_g": null
+                  },
+                  "sources": [
+                    "nan"
+                  ]
+                },
+                "quantity_g": 21.2794552459457
+              },
+              {
+                "ingredient": {
+                  "id": "68a1bf94-37fc-4d9f-af6f-cc6afaf3a89b",
+                  "name": "Rice Protein (Organic)",
+                  "category": "Protein",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 80.0,
+                      "fat_g": 4.0,
+                      "carbohydrate_g": 10.0,
+                      "fiber_g": 0.0,
+                      "energy_kcal": 400.0,
+                      "water_g": 6.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 50.0,
+                      "iron_mg": 5.0,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 1.0,
+                    "bitterness_score": 1.0,
+                    "umami_score": 2.0,
+                    "sourness_score": 0.0,
+                    "saltiness_score": 0.0,
+                    "aroma_intensity": 2.0,
+                    "texture_profile": "Slightly gritty if not finely milled"
+                  },
+                  "cost_per_kg_usd": 10.0,
+                  "process_constraints": {
+                    "min_qty_per_100_g": 0.0,
+                    "max_qty_per_100_g": 100.0
+                  },
+                  "sources": [
+                    "USDA FoodData Central",
+                    "Manufacturer specifications",
+                    "Market data reports"
+                  ]
+                },
+                "quantity_g": 21.2794552459457
+              },
+              {
+                "ingredient": {
+                  "id": "32",
+                  "name": "Soy Protein Isolate",
+                  "category": "Protein Powder",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 88.0,
+                      "fat_g": 0.5,
+                      "carbohydrate_g": 3.0,
+                      "fiber_g": 2.0,
+                      "energy_kcal": 370.0,
+                      "water_g": 8.5
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 200.0,
+                      "iron_mg": 8.0,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 0.5,
+                    "bitterness_score": 1.2,
+                    "umami_score": 4.8,
+                    "sourness_score": 0.1,
+                    "saltiness_score": 0.5,
+                    "aroma_intensity": 2.8,
+                    "texture_profile": "powdery_fine"
+                  },
+                  "cost_per_kg_usd": 28.0,
+                  "process_constraints": {
+                    "min_qty_per_100_g": null,
+                    "max_qty_per_100_g": null
+                  },
+                  "sources": [
+                    "nan"
+                  ]
+                },
+                "quantity_g": 21.2794552459457
+              },
+              {
+                "ingredient": {
+                  "id": "cabdfd94-a69b-48b9-9509-83212502bed0",
+                  "name": "Hemp Protein Powder",
+                  "category": "Protein",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 49.0,
+                      "fat_g": 11.0,
+                      "carbohydrate_g": 20.0,
+                      "fiber_g": 20.0,
+                      "energy_kcal": 400.0,
+                      "water_g": 20.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 70.0,
+                      "iron_mg": 12.0,
+                      "vitamin_a_iu": 5000.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 1.0,
+                    "bitterness_score": 3.0,
+                    "umami_score": 2.0,
+                    "sourness_score": 1.0,
+                    "saltiness_score": 1.0,
+                    "aroma_intensity": 4.0,
+                    "texture_profile": "Earthy, nutty, grassy flavor with somewhat gritty texture"
+                  },
+                  "cost_per_kg_usd": 25.0,
+                  "process_constraints": {
+                    "min_qty_per_100_g": 0.0,
+                    "max_qty_per_100_g": 100.0
+                  },
+                  "sources": [
+                    "Web research context provided"
+                  ]
+                },
+                "quantity_g": 21.2794552459457
+              },
+              {
+                "ingredient": {
+                  "id": "43",
+                  "name": "Flaxseed Meal",
+                  "category": "Seed Powder",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 18.3,
+                      "fat_g": 42.2,
+                      "carbohydrate_g": 28.9,
+                      "fiber_g": 27.3,
+                      "energy_kcal": 534.0,
+                      "water_g": 10.599999999999994
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 255.0,
+                      "iron_mg": 5.7,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.6
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 0.3,
+                    "bitterness_score": 0.9,
+                    "umami_score": 1.8,
+                    "sourness_score": 0.2,
+                    "saltiness_score": 0.2,
+                    "aroma_intensity": 4.8,
+                    "texture_profile": "powdery_nutty"
+                  },
+                  "cost_per_kg_usd": 7.5,
+                  "process_constraints": {
+                    "min_qty_per_100_g": null,
+                    "max_qty_per_100_g": null
+                  },
+                  "sources": [
+                    "nan"
+                  ]
+                },
+                "quantity_g": 21.2794552459457
+              },
+              {
+                "ingredient": {
+                  "id": "429f3819-d66a-479d-ad5a-56e31769b411",
+                  "name": "Xanthan Gum",
+                  "category": "Supplement",
+                  "nutritional_profile": {
+                    "macronutrients": {
+                      "protein_g": 0.0,
+                      "fat_g": 0.0,
+                      "carbohydrate_g": 90.0,
+                      "fiber_g": 85.0,
+                      "energy_kcal": 333.0,
+                      "water_g": 10.0
+                    },
+                    "micronutrients": {
+                      "calcium_mg": 0.0,
+                      "iron_mg": 0.0,
+                      "vitamin_a_iu": 0.0,
+                      "vitamin_c_mg": 0.0
+                    }
+                  },
+                  "flavor_profile": {
+                    "sweetness_score": 0.0,
+                    "bitterness_score": 0.0,
+                    "umami_score": 0.0,
+                    "sourness_score": 0.0,
+                    "saltiness_score": 0.0,
+                    "aroma_intensity": 0.0,
+                    "texture_profile": "Thickening, stabilizing, viscous, shear-thinning"
+                  },
+                  "cost_per_kg_usd": 17.5,
+                  "process_constraints": {
+                    "min_qty_per_100_g": 0.1,
+                    "max_qty_per_100_g": 0.5
+                  },
+                  "sources": [
+                    "Web research context provided"
+                  ]
+                },
+                "quantity_g": 0.1276767314756742
+              }
+            ],
+            "description": "Baseline raw formulation prior to dehydration"
+          },
+          "total_weight_g": 100.0,
+          "raw_total_weight_g": 106.5,
+          "total_cost_usd": 2.18,
+          "cost_per_100g_usd": 2.18,
+          "scores": {
+            "overall_fitness": 0.05,
+            "nutrition_score": 1.0,
+            "cost_score": 1.0,
+            "flavor_score": 0.0
+          },
+          "nutrition_details": {
+            "protein": 1.0
+          },
+          "cost_details": {
+            "cost_per_kg": 21.833785055102588,
+            "cost_per_100g": 2.183378505510259,
+            "total_cost": 2.183378505510259,
+            "desirability": {
+              "cost_per_kg": 1.0
+            }
+          },
+          "constraints_met": false,
+          "violations": [
+            "Missing mandatory ingredient: 33",
+            "Missing mandatory ingredient: 68a1bf94-37fc-4d9f-af6f-cc6afaf3a89b",
+            "Missing mandatory ingredient: 32",
+            "Missing mandatory ingredient: cabdfd94-a69b-48b9-9509-83212502bed0",
+            "Missing mandatory ingredient: 43",
+            "Missing mandatory ingredient: 429f3819-d66a-479d-ad5a-56e31769b411"
+          ]
+        }
+      ],
+      "generations_run": 0,
+      "total_evaluations": 2,
+      "best_fitness": 0.050000000000000044,
+      "average_fitness": 0.050000000000000044,
+      "fitness_history": [
+        0.050000000000000044,
+        0.050000000000000044
+      ],
+      "diversity_history": [],
+      "criteria_used": {
+        "nutritional_targets": {
+          "min_protein_g": 20.0,
+          "max_protein_g": null,
+          "min_fat_g": null,
+          "max_fat_g": null,
+          "min_carbohydrate_g": null,
+          "max_carbohydrate_g": null,
+          "min_fiber_g": null,
+          "max_fiber_g": null,
+          "min_water_g": null,
+          "max_water_g": null,
+          "min_energy_kcal": null,
+          "max_energy_kcal": null,
+          "min_calcium_mg": null,
+          "min_iron_mg": null,
+          "min_vitamin_a_iu": null,
+          "min_vitamin_c_mg": null
+        },
+        "flavor_targets": null,
+        "cost_constraints": {
+          "max_cost_per_kg": 100.0,
+          "max_cost_per_100g": 10.0,
+          "target_cost_per_kg": null,
+          "cost_weight": 1.0
+        },
+        "ingredient_constraints": {
+          "mandatory_ingredient_ids": [
+            {
+              "ingredient_id": "33",
+              "min_quantity_g": null,
+              "max_quantity_g": null
+            },
+            {
+              "ingredient_id": "68a1bf94-37fc-4d9f-af6f-cc6afaf3a89b",
+              "min_quantity_g": 0.0,
+              "max_quantity_g": 100.0
+            },
+            {
+              "ingredient_id": "32",
+              "min_quantity_g": null,
+              "max_quantity_g": null
+            },
+            {
+              "ingredient_id": "cabdfd94-a69b-48b9-9509-83212502bed0",
+              "min_quantity_g": 0.0,
+              "max_quantity_g": 100.0
+            },
+            {
+              "ingredient_id": "43",
+              "min_quantity_g": null,
+              "max_quantity_g": null
+            },
+            {
+              "ingredient_id": "429f3819-d66a-479d-ad5a-56e31769b411",
+              "min_quantity_g": 0.1,
+              "max_quantity_g": 0.5
+            }
+          ],
+          "forbidden_ingredient_ids": [],
+          "allowed_categories": null,
+          "min_ingredients": 5,
+          "max_ingredients": 7,
+          "min_quantity_g": 0.0,
+          "max_quantity_g": 100.0
+        },
+        "objectives": {
+          "nutrition_weight": 1.0,
+          "cost_weight": 1.0,
+          "flavor_weight": 0.0
+        },
+        "target_recipe_weight_g": 100.0
+      },
+      "execution_time_seconds": 0.001596689224243164
+    }
+  }
+}

@@ -1,0 +1,11 @@
+@startuml
+title Placeholder: Local Retrieval Summary
+
+rectangle "Score Distribution" as dist
+rectangle "Top Categories" as cats
+rectangle "Top Ingredients" as ingred
+
+ dist -down- cats
+ cats -down- ingred
+
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+title Reproducibility and Traceability
+
+start
+:Version data sources;
+:Log model parameters;
+:Store search outputs
+with citations;
+:Record optimization
+constraints and solver settings;
+:Enable reruns
+with fixed inputs;
+stop
+
+@enduml

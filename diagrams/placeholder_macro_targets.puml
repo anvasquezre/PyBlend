@@ -1,0 +1,11 @@
+@startuml
+title Placeholder: Macronutrient Targets vs Output
+
+rectangle "Targets" as tgt
+rectangle "Optimized Output" as out
+rectangle "Delta" as delta
+
+ tgt -right- out
+ out -down- delta
+
+@enduml

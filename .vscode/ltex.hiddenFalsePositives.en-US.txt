@@ -1,0 +1,1 @@
+{"rule":"STATE_OF_THE_ART","sentence":"^\\QYou are developing a state of the art AI tool to assist food scientists in their research and development tasks.\\E$"}

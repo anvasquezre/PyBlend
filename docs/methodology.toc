@@ -1,0 +1,33 @@
+\contentsline {chapter}{\numberline {1}Background}{5}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Graph-Based Workflow Orchestration}{5}{section.1.1}%
+\contentsline {section}{\numberline {1.2}LLM Agents for Information Extraction and Structured Output Generation}{6}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Agent Architecture and Tool Use}{6}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Information Extraction from Unstructured Text}{7}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Structured Output and Schema Enforcement}{7}{subsection.1.2.3}%
+\contentsline {subsection}{\numberline {1.2.4}Planning and Instruction Generation}{8}{subsection.1.2.4}%
+\contentsline {section}{\numberline {1.3}Information Retrieval: Vector Search and Lexical Matching}{8}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Dense Embeddings and Cosine Similarity}{8}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Nutrition Vector Embeddings}{9}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}TF-IDF Lexical Retrieval}{10}{subsection.1.3.3}%
+\contentsline {subsection}{\numberline {1.3.4}Hybrid Retrieval and Score Fusion}{11}{subsection.1.3.4}%
+\contentsline {section}{\numberline {1.4}Nutritional Normalization}{11}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Constrained Optimization in Food Formulation}{12}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Decision Variables and Bounds}{12}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Linear and Nonlinear Formulations}{13}{subsection.1.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Moisture Constraint}{13}{subsection.1.5.3}%
+\contentsline {section}{\numberline {1.6}Multi-Objective Optimization via Desirability Functions}{14}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Dehydration Mass Balance}{16}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Labeled Food Product Databases as Retrieval Corpora}{17}{section.1.8}%
+\contentsline {chapter}{\numberline {2}Methodology: Powdered Blend Ideation to Optimization}{19}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Overview of the Workflow}{19}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Step 1: Define the Nutritional Brief}{20}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Step 2: Spawn the LangGraph Runtime}{22}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Step 3: OpenAI Deep Search Node (Remote Research)}{23}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Step 4: Vector DB Similar Recipe Node (Local Retrieval)}{24}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Step 5: Insight Merger Node}{26}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Step 6: Resolver Node (Repository Mapping)}{28}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Step 7: Constraint Annotator Node}{28}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Step 8: Optimization Node (RecipeOptimizerDehydratedFixed)}{29}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Step 9: Emission of Final Artifacts}{31}{section.2.10}%
+\contentsline {section}{\numberline {2.11}Reproducibility and Traceability}{31}{section.2.11}%
+\contentsline {section}{\numberline {2.12}Notes on Scope}{32}{section.2.12}%

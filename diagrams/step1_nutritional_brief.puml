@@ -1,0 +1,15 @@
+@startuml
+title Step 1: Nutritional Brief Structuring
+
+start
+:Collect nutritional targets
+(macros, moisture, cost, tags);
+:Normalize inputs
+(per-100g targets, units);
+:Validate constraints
+(ranges, missing values);
+:Create DeepSearchRequest
++ constraint bundle;
+stop
+
+@enduml

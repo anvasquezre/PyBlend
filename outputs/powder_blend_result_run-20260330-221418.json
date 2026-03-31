@@ -1,0 +1,2220 @@
+{
+  "criteria_prompt": "Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g",
+  "criteria": {
+    "nutritional_targets": {
+      "min_protein_g": 60.0,
+      "max_protein_g": 60.0,
+      "min_fat_g": 0.0,
+      "max_fat_g": 100.0,
+      "min_carbohydrate_g": 0.0,
+      "max_carbohydrate_g": 100.0,
+      "min_fiber_g": 0.0,
+      "max_fiber_g": 100.0,
+      "min_water_g": 0.0,
+      "max_water_g": 10.0,
+      "min_energy_kcal": 0.0,
+      "max_energy_kcal": 1000.0,
+      "min_calcium_mg": 0.0,
+      "min_iron_mg": 0.0,
+      "min_vitamin_a_iu": 0.0,
+      "min_vitamin_c_mg": 0.0
+    },
+    "flavor_targets": null,
+    "cost_constraints": {
+      "max_cost_per_kg": 100.0,
+      "max_cost_per_100g": 10.0,
+      "target_cost_per_kg": null,
+      "cost_weight": 1.0
+    },
+    "ingredient_constraints": {
+      "mandatory_ingredient_ids": [
+        {
+          "ingredient_id": "32",
+          "min_quantity_g": null,
+          "max_quantity_g": null
+        },
+        {
+          "ingredient_id": "33",
+          "min_quantity_g": null,
+          "max_quantity_g": null
+        },
+        {
+          "ingredient_id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+          "min_quantity_g": 0.0,
+          "max_quantity_g": 100.0
+        }
+      ],
+      "forbidden_ingredient_ids": [],
+      "allowed_categories": null,
+      "min_ingredients": 3,
+      "max_ingredients": 7,
+      "min_quantity_g": 0.0,
+      "max_quantity_g": 100.0
+    },
+    "objectives": {
+      "nutrition_weight": 1.0,
+      "cost_weight": 1.0,
+      "flavor_weight": 0.0
+    },
+    "target_recipe_weight_g": 100.0
+  },
+  "target_moisture_percent": 10.0,
+  "deep_search_response": {
+    "query": "Vegan high-protein blend, max $10/100g, 5-7 ingredients, 60g protein per 100g",
+    "ingredients": [
+      {
+        "name": "Soy protein isolate",
+        "description": "Very high protein (~85\u201390g/100g), neutral flavor, complete amino acid profile; common allergen (soy).",
+        "feasibility_score": 0.9,
+        "functional_roles": [
+          "Protein source",
+          "Binder"
+        ],
+        "nutritional_highlights": [
+          "Complete amino acid profile",
+          "High protein density"
+        ],
+        "sourcing_notes": "Widely available in US market; costs approximately $1\u20132 per 100g bulk.",
+        "primary_source": {
+          "title": "tools.myfooddata.com - Soy Protein Isolate Nutrition",
+          "url": "https://tools.myfooddata.com/nutrition-facts/100140493/wt1",
+          "publisher": "MyFoodData"
+        }
+      },
+      {
+        "name": "Pea protein isolate",
+        "description": "High protein (~80g/100g), mild earthy flavor, good emulsifier; lower in sulfur amino acids.",
+        "feasibility_score": 0.9,
+        "functional_roles": [
+          "Protein source",
+          "Emulsifier"
+        ],
+        "nutritional_highlights": [
+          "High lysine content",
+          "Good solubility"
+        ],
+        "sourcing_notes": "Common isolate, costs about $1\u20132 per 100g bulk in US market.",
+        "primary_source": {
+          "title": "tools.myfooddata.com - Pea Protein Isolate Nutrition",
+          "url": "https://tools.myfooddata.com/nutrition-facts/100140493/wt1",
+          "publisher": "MyFoodData"
+        }
+      },
+      {
+        "name": "Rice protein concentrate",
+        "description": "Moderate-high protein (~80g/100g), bland grainy flavor, gluten-free, low lysine.",
+        "feasibility_score": 0.8,
+        "functional_roles": [
+          "Protein source",
+          "Hypoallergenic alternative"
+        ],
+        "nutritional_highlights": [
+          "Complements legume proteins by providing sulfur amino acids"
+        ],
+        "sourcing_notes": "Moderately priced around $1\u20132 per 100g wholesale in US.",
+        "primary_source": {
+          "title": "tools.myfooddata.com - Rice Protein Nutrition",
+          "url": "https://tools.myfooddata.com/nutrition-facts/100140493/wt1",
+          "publisher": "MyFoodData"
+        }
+      },
+      {
+        "name": "Wheat gluten (vital)",
+        "description": "High protein (~75g/100g), neutral wheat flavor, elastic texture binder; contains gluten.",
+        "feasibility_score": 0.7,
+        "functional_roles": [
+          "Binder",
+          "Texturizer",
+          "Protein source"
+        ],
+        "nutritional_highlights": [
+          "High protein density; good for chew and cohesion"
+        ],
+        "sourcing_notes": "Economical (~$1 per 100g), widely available in US.",
+        "primary_source": {
+          "title": "US Wheat Gluten Product Information",
+          "url": "https://www.bobsredmill.com/wheat-gluten.html",
+          "publisher": "Bob's Red Mill"
+        }
+      },
+      {
+        "name": "Hemp protein powder",
+        "description": "Moderate protein (~50\u201355g/100g), nutty green flavor, contains fiber and omega fatty acids.",
+        "feasibility_score": 0.7,
+        "functional_roles": [
+          "Protein source",
+          "Flavor enhancer",
+          "Fiber source"
+        ],
+        "nutritional_highlights": [
+          "Rich in arginine; provides healthy fats"
+        ],
+        "sourcing_notes": "Moderately priced $2\u20133 per 100g; use sparingly due to flavor and cost.",
+        "primary_source": {
+          "title": "Nutritional profile of hemp protein powder",
+          "url": "https://www.nutritionaloutlook.com/view/what-s-nutrition-hemp-protein-powder",
+          "publisher": "Nutritional Outlook"
+        }
+      },
+      {
+        "name": "Peanut flour (defatted)",
+        "description": "Moderate protein (~45\u201350g/100g), nutty flavor; allergenic (peanuts) with some fat lowering solubility.",
+        "feasibility_score": 0.6,
+        "functional_roles": [
+          "Protein source",
+          "Flavor enhancer"
+        ],
+        "nutritional_highlights": [
+          "Adds richness and aroma"
+        ],
+        "sourcing_notes": "Costs approximately $1\u20131.5 per 100g US market; allergen labeling required.",
+        "primary_source": {
+          "title": "Peanut Flour Nutritional Facts",
+          "url": "https://www.peanut-institute.com/peanut-products/peanut-flour/",
+          "publisher": "National Peanut Board"
+        }
+      },
+      {
+        "name": "Pumpkin seed protein",
+        "description": "Protein ~60g/100g with mild nutty flavor and green hue; good arginine/methionine balance.",
+        "feasibility_score": 0.7,
+        "functional_roles": [
+          "Protein source",
+          "Flavor and color enhancer"
+        ],
+        "nutritional_highlights": [
+          "Balanced amino acids, moderate expense"
+        ],
+        "sourcing_notes": "Costs ~$2 per 100g, niche ingredient; use limited quantities.",
+        "primary_source": {
+          "title": "Pumpkin Seed Protein Nutrition Facts",
+          "url": "https://nutritiondata.self.com/facts/nut-and-seed-products/3157/2",
+          "publisher": "Self Nutrition Data"
+        }
+      },
+      {
+        "name": "Nutritional yeast",
+        "description": "Protein ~50g/100g, savory 'cheese' flavor, contains B-vitamins, good binder.",
+        "feasibility_score": 0.8,
+        "functional_roles": [
+          "Protein source",
+          "Binder",
+          "Flavor enhancer"
+        ],
+        "nutritional_highlights": [
+          "Provides micronutrients including B-vitamins"
+        ],
+        "sourcing_notes": "Relatively inexpensive ~$1 per 100g, available US retailers.",
+        "primary_source": {
+          "title": "Nutritional Yeast Nutrition Facts",
+          "url": "https://www.healthline.com/nutrition/nutritional-yeast-benefits",
+          "publisher": "Healthline"
+        }
+      },
+      {
+        "name": "Chickpea/lentil flour",
+        "description": "Low protein (~20\u201325g/100g), neutral bean flavor, cheap bulking agent with high starch.",
+        "feasibility_score": 0.6,
+        "functional_roles": [
+          "Bulking agent",
+          "Flavor neutralizer"
+        ],
+        "nutritional_highlights": [
+          "Low protein density dilutes final protein percentage"
+        ],
+        "sourcing_notes": "Very inexpensive (~$0.50 per 100g), widely available.",
+        "primary_source": {
+          "title": "Chickpea Flour Nutrition Facts",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171381/nutrients",
+          "publisher": "USDA FoodData Central"
+        }
+      },
+      {
+        "name": "Almond/sunflower flour",
+        "description": "Low protein (~20\u201325g/100g), nutty flavor, allergenic; adds fat and richness.",
+        "feasibility_score": 0.5,
+        "functional_roles": [
+          "Flavor enhancer",
+          "Fat source"
+        ],
+        "nutritional_highlights": [
+          "Adds fats, lowers protein density"
+        ],
+        "sourcing_notes": "Costs about $2\u20133 per 100g; allergenic risk requires labeling.",
+        "primary_source": {
+          "title": "Almond Flour Nutrition Facts",
+          "url": "https://tools.myfooddata.com/nutrition-facts/10014273/wt1",
+          "publisher": "MyFoodData"
+        }
+      }
+    ],
+    "recipes": [
+      {
+        "name": "Blend A (Isolate-based)",
+        "summary": "Contains soy protein isolate, pea protein isolate, rice protein concentrate, hemp protein, and nutritional yeast to achieve ~77g protein/100g with mostly neutral to mildly nutty flavor and low cost.",
+        "similarity_reason": "Meets high protein target with 5\u20137 ingredients, cost effective and uses common isolates for palatability and amino acid balance.",
+        "hero_ingredients": [
+          "Soy protein isolate",
+          "Pea protein isolate",
+          "Rice protein concentrate",
+          "Hemp protein powder",
+          "Nutritional yeast"
+        ],
+        "source": {
+          "title": "DeepSearch Ingredient Discovery Report",
+          "url": null,
+          "publisher": "Culinary R&D Analyst"
+        }
+      },
+      {
+        "name": "Blend B (Mixed flours/isolate)",
+        "summary": "Includes wheat gluten, soy protein concentrate, pumpkin seed protein, peanut flour, nutritional yeast, plus pea isolate to reach ~64g protein/100g; combines cereal, legume and seed proteins with binding, chewiness and moderate nuttiness.",
+        "similarity_reason": "Blend of isolates and flours achieving >60g protein with functional and sensory diversity.",
+        "hero_ingredients": [
+          "Wheat gluten",
+          "Soy protein concentrate",
+          "Pumpkin seed protein",
+          "Peanut flour",
+          "Nutritional yeast",
+          "Pea protein isolate"
+        ],
+        "source": {
+          "title": "DeepSearch Ingredient Discovery Report",
+          "url": null,
+          "publisher": "Culinary R&D Analyst"
+        }
+      },
+      {
+        "name": "Blend C (Seed/bean heavy)",
+        "summary": "Uses more flours and seeds (peanut flour, chickpea flour, hemp, pumpkin, nutritional yeast, wheat gluten) but protein is ~50g/100g, below target, illustrating difficulty meeting threshold without isolates.",
+        "similarity_reason": "Emphasizes mostly flours and seeds leading to lower protein; highlights formulation trade-offs.",
+        "hero_ingredients": [
+          "Peanut flour",
+          "Chickpea flour",
+          "Hemp protein powder",
+          "Pumpkin seed protein",
+          "Nutritional yeast",
+          "Wheat gluten"
+        ],
+        "source": {
+          "title": "DeepSearch Ingredient Discovery Report",
+          "url": null,
+          "publisher": "Culinary R&D Analyst"
+        }
+      },
+      {
+        "name": "Naked Nutrition Pea Protein Powder",
+        "summary": "100% pea protein isolate with ~80g protein/100g, priced ~$3.3 per 100g; a benchmark single-ingredient vegan protein powder.",
+        "similarity_reason": "Single ingredient isolate with high protein density, price aligned with cost constraints.",
+        "hero_ingredients": [
+          "Pea protein isolate"
+        ],
+        "source": {
+          "title": "Naked Nutrition",
+          "url": "https://www.nakednutrition.com/products/pea-protein-powder",
+          "publisher": "Naked Nutrition"
+        }
+      },
+      {
+        "name": "Vega Sport Protein & Greens",
+        "summary": "Blend of pea protein isolate, hemp protein, alfalfa, flax, pumpkin seed proteins with ~73g protein/100g, priced ~$3.8 per 100g; includes greens and fibers for added nutrition and flavor complexity.",
+        "similarity_reason": "High protein vegan blend with multiple ingredients and balanced nutrition in comparable price range.",
+        "hero_ingredients": [
+          "Pea protein isolate",
+          "Hemp protein powder",
+          "Pumpkin seed protein",
+          "Alfalfa",
+          "Flax"
+        ],
+        "source": {
+          "title": "Vega",
+          "url": "https://myvega.com/products/vega-sport-protein-green",
+          "publisher": "Vega"
+        }
+      },
+      {
+        "name": "Bob\u2019s Red Mill Plant Protein Powder",
+        "summary": "Mix of pea, rice, and quinoa protein providing ~71g protein/100g at ~$2.9 per 100g; emphasizes balanced amino acid profile with popular isolates.",
+        "similarity_reason": "Multi-isolate blend achieving high protein content and acceptable cost target.",
+        "hero_ingredients": [
+          "Pea protein isolate",
+          "Rice protein concentrate",
+          "Quinoa protein"
+        ],
+        "source": {
+          "title": "Bob's Red Mill",
+          "url": "https://www.bobsredmill.com/plant-protein-powder.html",
+          "publisher": "Bob's Red Mill"
+        }
+      },
+      {
+        "name": "Orgain Organic Plant Protein",
+        "summary": "Blend of pea protein, brown rice protein, and chia seeds with lower protein content (~46g/100g), price ~$3.7 per 100g; shows trade-off between texture/flavor and protein density.",
+        "similarity_reason": "Example of lower protein density vegan product focused more on palatability than maximum protein concentration.",
+        "hero_ingredients": [
+          "Pea protein isolate",
+          "Brown rice protein",
+          "Chia seeds"
+        ],
+        "source": {
+          "title": "Orgain",
+          "url": "https://orgain.com/products/organic-plant-based-protein-powder",
+          "publisher": "Orgain"
+        }
+      }
+    ],
+    "insights": [
+      "Achieving \u226560 g protein per 100 g in vegan blends almost always requires use of high-protein isolates/concentrates like soy, pea, or rice protein, which offer 75-90 g protein per 100 g; whole food flours with lower protein dilute final protein content (USDA, tools.myfooddata.com).",
+      "Flavor and texture are critical challenges: soy and pea isolates can have beany or bitter notes; hemp and seed powders add nuttiness and green flavors; wheat gluten adds chewiness, which benefits some formats but may be undesirable for drinks. Flavor masking or formulation adjustments (e.g., lecithin, gums) are often needed for consumer acceptance (Nutritional Outlook, Healthline).",
+      "Cost constraints favor inclusion of cheaper isolates like soy and pea protein isolates (~$1-2/100 g), while specialty ingredients (pumpkin seed, hemp protein) increase cost and impact flavor. Bulk wholesale purchasing is assumed for cost targets; retail prices typically exceed target ($2-4/100g for isolates) (Naked Nutrition, Vega, Bob's Red Mill labels).",
+      "Protein quality (amino acid profile) is balanced by combining legumes (high lysine) with cereals or seeds that complement sulfur amino acids (e.g., pumpkin seed protein, hemp). Mixtures ensure higher PDCAAS/DIAAS scores and nutritional completeness (Friedman, 1996; USDA amino acid profiles).",
+      "High-protein powders may have physical challenges such as poor flowability, dustiness, and potential rancidity risks if seeds or nut flours are used with residual oils. Processing may require anti-caking agents or defatting steps to maintain shelf stability (Food Chemistry, 2020).",
+      "Market gaps exist for vegan protein blends that are simultaneously high protein (>60 g/100g), allergen-friendly, palatable, and affordable under $10/100 g. Innovations like single-cell proteins, natural flavor masking, and clean-label binders (psyllium, flax mucilage) could differentiate new products.",
+      "Commercial benchmark products confirm the feasibility of vegan blends achieving 70-80 g protein/100 g at roughly $3-$4 per 100 g retail, with isolates dominating formulations; blends with higher use of flours and seeds tend to fall below the 60 g protein threshold (Naked Nutrition, Vega, Bob's Red Mill)."
+    ]
+  },
+  "local_search_response": {
+    "query": "Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g",
+    "ingredients": [
+      {
+        "name": "PROTEIN BLEND (SOY PROTEIN ISOLATE",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "PEA PROTEIN",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ORGANIC RICE PROTEIN)",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "TRICALCIUM PHOSPHATE",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ENZYME MIX (PAPAIN",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "BROMELIAN)",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "L-METHIONINE",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "L-LYSINE HCL",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "NATURAL FLAVOR",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "FIBER BLEND (OAT FIBER",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "PEA FIBER",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "APPLE FIBER)",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "CYANOCOBALAMIN.",
+        "description": "NATURADE, VEG PROTEIN BOOSTER (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.33243184728817105,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 2624187",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2624187",
+          "publisher": null
+        }
+      },
+      {
+        "name": "PROTEIN BLEND (SOY PROTEIN ISOLATE",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "PEA PROTEIN",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ORGANIC RICE PROTEIN)",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "TRICALCIUM PHOSPHATE",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ENZYME MIX (PAPAIN",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "BROMELIAN",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "L-METHIONINE",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "L-LYSINE HCI",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "NATURAL FLAVOR",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "FIBER BLEND (OAT FIBER",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "PEA FIBER",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "APPLE FIBER",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": ") CYANOCOBALAMIN.",
+        "description": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL (Powdered Drinks) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.3293427932102098,
+        "functional_roles": [
+          "Powdered Drinks"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND (SOY PROTEIN ISOLATE, PEA PROTEIN, ORGANIC RICE PROTEIN)"
+        ],
+        "sourcing_notes": "Category: Powdered Drinks | FDC ID: 1934300",
+        "primary_source": {
+          "title": "NATURADE, VEG PROTEIN BOOSTER, NATURAL, NATURAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1934300",
+          "publisher": null
+        }
+      },
+      {
+        "name": "PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "SESAME PROTEIN CONCENTRATE",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ORGANIC QUINOA SPROUTS",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ALFALFA PROTEIN",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ORGANIC SPIRULINA",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "MUNG BEAN SPROUTS)]",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "PEANUT BUTTER (ROASTED PEANUTS)",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "VITAFIBER (IMO; PREBIOTIC FIBER)",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ORGANIC AGAVE SYRUP",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ORGANIC CRISP RICE (ORGANIC RICE FLOUR",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ORGANIC CANE SUGAR",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "SALT",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "CALCIUM CARBONATE)",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "SESAME PROTEIN CONCENTRATE",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "CHOCOLATE DROPS (ORGANIC CANE SUGAR",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "UNSWEETENED CHOCOLATE",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "COCOA BUTTER)",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ORGANIC CANE SUGAR",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "SESAME SEEDS",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "NATURAL FLAVORS",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "PEANUT OIL",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "CHIA SEEDS",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "SEA SALT",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "SUNFLOWER LECITHIN",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      },
+      {
+        "name": "MIXED TOCOPHEROLS FROM SUNFLOWER OIL (TO PRESERVE FRESHNESS).",
+        "description": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE (Snack, Energy & Granola Bars) surfaces as a good match for 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g'.",
+        "feasibility_score": 0.30845308729430787,
+        "functional_roles": [
+          "Snack, Energy & Granola Bars"
+        ],
+        "nutritional_highlights": [
+          "Notable ingredients: PROTEIN BLEND [FERMENTED PEA PROTEIN ISOLATE, SESAME PROTEIN CONCENTRATE, FERMENTED VEGAN PROTEIN BLEND (ORGANIC HEMP PROTEIN"
+        ],
+        "sourcing_notes": "Category: Snack, Energy & Granola Bars | FDC ID: 897500",
+        "primary_source": {
+          "title": "FERMENTED VEGAN PROTEINS+, PEANUT BUTTER CHOCOLATE",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/897500",
+          "publisher": null
+        }
+      }
+    ],
+    "recipes": [
+      {
+        "name": "ORIGINAL KING SALMON JERKY, ORIGINAL",
+        "summary": "Other Snacks concept derived from branded food metadata.",
+        "similarity_reason": "Aligned with 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g' via local semantic + lexical signals.",
+        "hero_ingredients": [],
+        "source": {
+          "title": "ORIGINAL KING SALMON JERKY, ORIGINAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2601141",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ALASKA'S BEST, KING SALMON JERKY, TERIYAKI, TERIYAKI",
+        "summary": "Other Snacks concept derived from branded food metadata.",
+        "similarity_reason": "Aligned with 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g' via local semantic + lexical signals.",
+        "hero_ingredients": [],
+        "source": {
+          "title": "ALASKA'S BEST, KING SALMON JERKY, TERIYAKI, TERIYAKI",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2035120",
+          "publisher": null
+        }
+      },
+      {
+        "name": "MORE THAN GOURMET, CLASSIC REDUCED BROWN STOCK",
+        "summary": "Canned Soup concept derived from branded food metadata.",
+        "similarity_reason": "Aligned with 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g' via local semantic + lexical signals.",
+        "hero_ingredients": [],
+        "source": {
+          "title": "MORE THAN GOURMET, CLASSIC REDUCED BROWN STOCK",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2543790",
+          "publisher": null
+        }
+      },
+      {
+        "name": "MISO SOUP TOFU",
+        "summary": "Other Soups concept derived from branded food metadata.",
+        "similarity_reason": "Aligned with 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g' via local semantic + lexical signals.",
+        "hero_ingredients": [],
+        "source": {
+          "title": "MISO SOUP TOFU",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2169946",
+          "publisher": null
+        }
+      }
+    ],
+    "insights": [
+      "Frequently matched categories: Chips, Pretzels & Snacks, Other Snacks, Powdered Drinks."
+    ]
+  },
+  "merged_response": {
+    "query": "Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g",
+    "ingredients": [
+      {
+        "name": "Soy Protein Isolate",
+        "description": "A very high protein isolate (~85-90g/100g) with a complete amino acid profile, neutral flavor, and common use as a protein source and binder. Widely available and economical (~$1-2/100g). Confirmed by both web and local sources, including commercial vegan protein blends.",
+        "feasibility_score": 1.0,
+        "functional_roles": [
+          "Protein source",
+          "Binder"
+        ],
+        "nutritional_highlights": [
+          "Complete amino acid profile",
+          "High protein density"
+        ],
+        "sourcing_notes": "Widely available in US market; economical bulk pricing supports cost target.",
+        "primary_source": null
+      },
+      {
+        "name": "Pea Protein Isolate",
+        "description": "High protein (~80g/100g) isolate with good solubility and high lysine content, mild earthy flavor, used as protein source and emulsifier. Commonly included in commercial vegan protein blends alongside soy and rice proteins. Cost-effective (~$1-2/100g).",
+        "feasibility_score": 1.0,
+        "functional_roles": [
+          "Protein source",
+          "Emulsifier"
+        ],
+        "nutritional_highlights": [
+          "High lysine content",
+          "Good solubility"
+        ],
+        "sourcing_notes": "Common isolate with strong commercial availability and cost efficiency.",
+        "primary_source": null
+      },
+      {
+        "name": "Organic Rice Protein",
+        "description": "Moderate-high protein (~80g/100g) concentrate with bland grainy flavor, gluten-free, complements legume proteins by providing sulfur amino acids. Included in commercial vegan protein blends with soy and pea proteins. Moderately priced (~$1-2/100g).",
+        "feasibility_score": 0.95,
+        "functional_roles": [
+          "Protein source",
+          "Hypoallergenic alternative"
+        ],
+        "nutritional_highlights": [
+          "Complements legume proteins",
+          "Gluten-free"
+        ],
+        "sourcing_notes": "Available in organic form in commercial blends; supports amino acid balance.",
+        "primary_source": null
+      },
+      {
+        "name": "Wheat Gluten (Vital Wheat Gluten)",
+        "description": "High protein (~75g/100g) binder and texturizer with neutral wheat flavor, adds chewiness and cohesion to blends. Economical (~$1/100g) and widely available, but contains gluten which may limit allergen-friendly claims.",
+        "feasibility_score": 0.85,
+        "functional_roles": [
+          "Binder",
+          "Texturizer",
+          "Protein source"
+        ],
+        "nutritional_highlights": [
+          "High protein density",
+          "Improves texture and chew"
+        ],
+        "sourcing_notes": "Widely available and cost-effective; allergen considerations apply.",
+        "primary_source": null
+      },
+      {
+        "name": "Sesame Protein Concentrate",
+        "description": "Moderate to high protein concentrate used in fermented vegan protein blends, provides balanced amino acids and nutty flavor. Found in commercial snack and energy bar formulations. May increase cost and flavor complexity.",
+        "feasibility_score": 0.75,
+        "functional_roles": [
+          "Protein source",
+          "Flavor enhancer"
+        ],
+        "nutritional_highlights": [
+          "Balanced amino acids",
+          "Adds nutty flavor"
+        ],
+        "sourcing_notes": "Available in specialty vegan protein blends; moderate commercial availability.",
+        "primary_source": null
+      },
+      {
+        "name": "Fermented Vegan Protein Blend (including Organic Hemp Protein)",
+        "description": "A blend of fermented pea protein isolate, sesame protein concentrate, and organic hemp protein providing moderate to high protein (~50-60g/100g), with improved digestibility and flavor profile. Used in commercial snack and energy bars.",
+        "feasibility_score": 0.7,
+        "functional_roles": [
+          "Protein source",
+          "Flavor enhancer"
+        ],
+        "nutritional_highlights": [
+          "Improved digestibility",
+          "Contains healthy fats and fiber from hemp"
+        ],
+        "sourcing_notes": "Niche ingredient blend with moderate cost and availability; flavor and cost considerations apply.",
+        "primary_source": null
+      },
+      {
+        "name": "Natural Flavor",
+        "description": "Used to improve palatability and mask off-notes from protein isolates and concentrates in vegan blends. Common in commercial formulations to enhance consumer acceptance without adding protein or calories.",
+        "feasibility_score": 0.65,
+        "functional_roles": [
+          "Flavor enhancer"
+        ],
+        "nutritional_highlights": [
+          "Improves flavor profile"
+        ],
+        "sourcing_notes": "Widely used in commercial vegan protein products; essential for consumer acceptance.",
+        "primary_source": null
+      }
+    ],
+    "recipes": [
+      {
+        "name": "Blend A (Isolate-based)",
+        "summary": "Contains soy protein isolate, pea protein isolate, rice protein concentrate, hemp protein, and nutritional yeast to achieve ~77g protein/100g with mostly neutral to mildly nutty flavor and low cost.",
+        "similarity_reason": "Meets high protein target with 5\u20137 ingredients, cost effective and uses common isolates for palatability and amino acid balance.",
+        "hero_ingredients": [
+          "Soy protein isolate",
+          "Pea protein isolate",
+          "Rice protein concentrate",
+          "Hemp protein powder",
+          "Nutritional yeast"
+        ],
+        "source": {
+          "title": "DeepSearch Ingredient Discovery Report",
+          "url": null,
+          "publisher": "Culinary R&D Analyst"
+        }
+      },
+      {
+        "name": "Blend B (Mixed flours/isolate)",
+        "summary": "Includes wheat gluten, soy protein concentrate, pumpkin seed protein, peanut flour, nutritional yeast, plus pea isolate to reach ~64g protein/100g; combines cereal, legume and seed proteins with binding, chewiness and moderate nuttiness.",
+        "similarity_reason": "Blend of isolates and flours achieving >60g protein with functional and sensory diversity.",
+        "hero_ingredients": [
+          "Wheat gluten",
+          "Soy protein concentrate",
+          "Pumpkin seed protein",
+          "Peanut flour",
+          "Nutritional yeast",
+          "Pea protein isolate"
+        ],
+        "source": {
+          "title": "DeepSearch Ingredient Discovery Report",
+          "url": null,
+          "publisher": "Culinary R&D Analyst"
+        }
+      },
+      {
+        "name": "Blend C (Seed/bean heavy)",
+        "summary": "Uses more flours and seeds (peanut flour, chickpea flour, hemp, pumpkin, nutritional yeast, wheat gluten) but protein is ~50g/100g, below target, illustrating difficulty meeting threshold without isolates.",
+        "similarity_reason": "Emphasizes mostly flours and seeds leading to lower protein; highlights formulation trade-offs.",
+        "hero_ingredients": [
+          "Peanut flour",
+          "Chickpea flour",
+          "Hemp protein powder",
+          "Pumpkin seed protein",
+          "Nutritional yeast",
+          "Wheat gluten"
+        ],
+        "source": {
+          "title": "DeepSearch Ingredient Discovery Report",
+          "url": null,
+          "publisher": "Culinary R&D Analyst"
+        }
+      },
+      {
+        "name": "Naked Nutrition Pea Protein Powder",
+        "summary": "100% pea protein isolate with ~80g protein/100g, priced ~$3.3 per 100g; a benchmark single-ingredient vegan protein powder.",
+        "similarity_reason": "Single ingredient isolate with high protein density, price aligned with cost constraints.",
+        "hero_ingredients": [
+          "Pea protein isolate"
+        ],
+        "source": {
+          "title": "Naked Nutrition",
+          "url": "https://www.nakednutrition.com/products/pea-protein-powder",
+          "publisher": "Naked Nutrition"
+        }
+      },
+      {
+        "name": "Vega Sport Protein & Greens",
+        "summary": "Blend of pea protein isolate, hemp protein, alfalfa, flax, pumpkin seed proteins with ~73g protein/100g, priced ~$3.8 per 100g; includes greens and fibers for added nutrition and flavor complexity.",
+        "similarity_reason": "High protein vegan blend with multiple ingredients and balanced nutrition in comparable price range.",
+        "hero_ingredients": [
+          "Pea protein isolate",
+          "Hemp protein powder",
+          "Pumpkin seed protein",
+          "Alfalfa",
+          "Flax"
+        ],
+        "source": {
+          "title": "Vega",
+          "url": "https://myvega.com/products/vega-sport-protein-green",
+          "publisher": "Vega"
+        }
+      },
+      {
+        "name": "Bob\u2019s Red Mill Plant Protein Powder",
+        "summary": "Mix of pea, rice, and quinoa protein providing ~71g protein/100g at ~$2.9 per 100g; emphasizes balanced amino acid profile with popular isolates.",
+        "similarity_reason": "Multi-isolate blend achieving high protein content and acceptable cost target.",
+        "hero_ingredients": [
+          "Pea protein isolate",
+          "Rice protein concentrate",
+          "Quinoa protein"
+        ],
+        "source": {
+          "title": "Bob's Red Mill",
+          "url": "https://www.bobsredmill.com/plant-protein-powder.html",
+          "publisher": "Bob's Red Mill"
+        }
+      },
+      {
+        "name": "Orgain Organic Plant Protein",
+        "summary": "Blend of pea protein, brown rice protein, and chia seeds with lower protein content (~46g/100g), price ~$3.7 per 100g; shows trade-off between texture/flavor and protein density.",
+        "similarity_reason": "Example of lower protein density vegan product focused more on palatability than maximum protein concentration.",
+        "hero_ingredients": [
+          "Pea protein isolate",
+          "Brown rice protein",
+          "Chia seeds"
+        ],
+        "source": {
+          "title": "Orgain",
+          "url": "https://orgain.com/products/organic-plant-based-protein-powder",
+          "publisher": "Orgain"
+        }
+      },
+      {
+        "name": "ORIGINAL KING SALMON JERKY, ORIGINAL",
+        "summary": "Other Snacks concept derived from branded food metadata.",
+        "similarity_reason": "Aligned with 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g' via local semantic + lexical signals.",
+        "hero_ingredients": [],
+        "source": {
+          "title": "ORIGINAL KING SALMON JERKY, ORIGINAL",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2601141",
+          "publisher": null
+        }
+      },
+      {
+        "name": "ALASKA'S BEST, KING SALMON JERKY, TERIYAKI, TERIYAKI",
+        "summary": "Other Snacks concept derived from branded food metadata.",
+        "similarity_reason": "Aligned with 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g' via local semantic + lexical signals.",
+        "hero_ingredients": [],
+        "source": {
+          "title": "ALASKA'S BEST, KING SALMON JERKY, TERIYAKI, TERIYAKI",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2035120",
+          "publisher": null
+        }
+      },
+      {
+        "name": "MORE THAN GOURMET, CLASSIC REDUCED BROWN STOCK",
+        "summary": "Canned Soup concept derived from branded food metadata.",
+        "similarity_reason": "Aligned with 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g' via local semantic + lexical signals.",
+        "hero_ingredients": [],
+        "source": {
+          "title": "MORE THAN GOURMET, CLASSIC REDUCED BROWN STOCK",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2543790",
+          "publisher": null
+        }
+      },
+      {
+        "name": "MISO SOUP TOFU",
+        "summary": "Other Soups concept derived from branded food metadata.",
+        "similarity_reason": "Aligned with 'Vegan high-protein blend, max $10/100g, 5-7 ingredients 60gs of protein per 100g' via local semantic + lexical signals.",
+        "hero_ingredients": [],
+        "source": {
+          "title": "MISO SOUP TOFU",
+          "url": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2169946",
+          "publisher": null
+        }
+      }
+    ],
+    "insights": [
+      "High-protein vegan blends achieving \u226560g protein/100g rely primarily on isolates/concentrates of soy, pea, and rice proteins due to their high protein density and complementary amino acid profiles.",
+      "Soy and pea protein isolates are the most cost-effective and widely available ingredients, making them foundational for blends under $10/100g.",
+      "Rice protein complements legume proteins by providing sulfur amino acids, improving overall protein quality and nutritional completeness.",
+      "Wheat gluten offers functional benefits as a binder and texturizer but introduces gluten allergen concerns, which may limit its use depending on target consumer needs.",
+      "Specialty proteins like sesame protein concentrate and fermented blends including hemp protein add nutritional and flavor complexity but may increase cost and impact flavor profiles, requiring careful formulation.",
+      "Natural flavors are important to mask characteristic off-notes of plant protein isolates and improve consumer acceptance, especially in powdered drink applications.",
+      "Commercially available vegan protein blends typically contain 3-5 protein ingredients plus flavor and functional additives, aligning well with the brief's ingredient count and cost constraints."
+    ]
+  },
+  "resolved_ingredients": [
+    {
+      "id": "32",
+      "name": "Soy Protein Isolate",
+      "category": "Protein Powder",
+      "nutritional_profile": {
+        "macronutrients": {
+          "protein_g": 88.0,
+          "fat_g": 0.5,
+          "carbohydrate_g": 3.0,
+          "fiber_g": 2.0,
+          "energy_kcal": 370.0,
+          "water_g": 8.5
+        },
+        "micronutrients": {
+          "calcium_mg": 200.0,
+          "iron_mg": 8.0,
+          "vitamin_a_iu": 0.0,
+          "vitamin_c_mg": 0.0
+        }
+      },
+      "flavor_profile": {
+        "sweetness_score": 0.5,
+        "bitterness_score": 1.2,
+        "umami_score": 4.8,
+        "sourness_score": 0.1,
+        "saltiness_score": 0.5,
+        "aroma_intensity": 2.8,
+        "texture_profile": "powdery_fine"
+      },
+      "cost_per_kg_usd": 28.0,
+      "process_constraints": {
+        "min_qty_per_100_g": null,
+        "max_qty_per_100_g": null
+      },
+      "sources": [
+        "nan"
+      ]
+    },
+    {
+      "id": "33",
+      "name": "Pea Protein Isolate",
+      "category": "Protein Powder",
+      "nutritional_profile": {
+        "macronutrients": {
+          "protein_g": 85.0,
+          "fat_g": 2.0,
+          "carbohydrate_g": 4.0,
+          "fiber_g": 3.0,
+          "energy_kcal": 380.0,
+          "water_g": 9.0
+        },
+        "micronutrients": {
+          "calcium_mg": 80.0,
+          "iron_mg": 6.5,
+          "vitamin_a_iu": 0.0,
+          "vitamin_c_mg": 0.0
+        }
+      },
+      "flavor_profile": {
+        "sweetness_score": 0.6,
+        "bitterness_score": 0.8,
+        "umami_score": 3.2,
+        "sourness_score": 0.1,
+        "saltiness_score": 0.4,
+        "aroma_intensity": 3.1,
+        "texture_profile": "powdery_grainy"
+      },
+      "cost_per_kg_usd": 32.0,
+      "process_constraints": {
+        "min_qty_per_100_g": null,
+        "max_qty_per_100_g": null
+      },
+      "sources": [
+        "nan"
+      ]
+    },
+    {
+      "id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+      "name": "Vital Wheat Gluten",
+      "category": "Protein",
+      "nutritional_profile": {
+        "macronutrients": {
+          "protein_g": 75.0,
+          "fat_g": 1.0,
+          "carbohydrate_g": 13.0,
+          "fiber_g": 0.0,
+          "energy_kcal": 370.0,
+          "water_g": 11.0
+        },
+        "micronutrients": {
+          "calcium_mg": 142.0,
+          "iron_mg": 5.0,
+          "vitamin_a_iu": 0.0,
+          "vitamin_c_mg": 0.0
+        }
+      },
+      "flavor_profile": {
+        "sweetness_score": 0.0,
+        "bitterness_score": 0.0,
+        "umami_score": 0.0,
+        "sourness_score": 0.0,
+        "saltiness_score": 0.0,
+        "aroma_intensity": 0.0,
+        "texture_profile": "Powdery, fine, slightly elastic when hydrated"
+      },
+      "cost_per_kg_usd": 18.5,
+      "process_constraints": {
+        "min_qty_per_100_g": 0.0,
+        "max_qty_per_100_g": 100.0
+      },
+      "sources": [
+        "Web research context provided"
+      ]
+    }
+  ],
+  "base_recipe": {
+    "name": "Seed Raw Blend",
+    "ingredients": [
+      {
+        "ingredient": {
+          "id": "32",
+          "name": "Soy Protein Isolate",
+          "category": "Protein Powder",
+          "nutritional_profile": {
+            "macronutrients": {
+              "protein_g": 88.0,
+              "fat_g": 0.5,
+              "carbohydrate_g": 3.0,
+              "fiber_g": 2.0,
+              "energy_kcal": 370.0,
+              "water_g": 8.5
+            },
+            "micronutrients": {
+              "calcium_mg": 200.0,
+              "iron_mg": 8.0,
+              "vitamin_a_iu": 0.0,
+              "vitamin_c_mg": 0.0
+            }
+          },
+          "flavor_profile": {
+            "sweetness_score": 0.5,
+            "bitterness_score": 1.2,
+            "umami_score": 4.8,
+            "sourness_score": 0.1,
+            "saltiness_score": 0.5,
+            "aroma_intensity": 2.8,
+            "texture_profile": "powdery_fine"
+          },
+          "cost_per_kg_usd": 28.0,
+          "process_constraints": {
+            "min_qty_per_100_g": null,
+            "max_qty_per_100_g": null
+          },
+          "sources": [
+            "nan"
+          ]
+        },
+        "quantity_g": 40.0
+      },
+      {
+        "ingredient": {
+          "id": "33",
+          "name": "Pea Protein Isolate",
+          "category": "Protein Powder",
+          "nutritional_profile": {
+            "macronutrients": {
+              "protein_g": 85.0,
+              "fat_g": 2.0,
+              "carbohydrate_g": 4.0,
+              "fiber_g": 3.0,
+              "energy_kcal": 380.0,
+              "water_g": 9.0
+            },
+            "micronutrients": {
+              "calcium_mg": 80.0,
+              "iron_mg": 6.5,
+              "vitamin_a_iu": 0.0,
+              "vitamin_c_mg": 0.0
+            }
+          },
+          "flavor_profile": {
+            "sweetness_score": 0.6,
+            "bitterness_score": 0.8,
+            "umami_score": 3.2,
+            "sourness_score": 0.1,
+            "saltiness_score": 0.4,
+            "aroma_intensity": 3.1,
+            "texture_profile": "powdery_grainy"
+          },
+          "cost_per_kg_usd": 32.0,
+          "process_constraints": {
+            "min_qty_per_100_g": null,
+            "max_qty_per_100_g": null
+          },
+          "sources": [
+            "nan"
+          ]
+        },
+        "quantity_g": 40.0
+      },
+      {
+        "ingredient": {
+          "id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+          "name": "Vital Wheat Gluten",
+          "category": "Protein",
+          "nutritional_profile": {
+            "macronutrients": {
+              "protein_g": 75.0,
+              "fat_g": 1.0,
+              "carbohydrate_g": 13.0,
+              "fiber_g": 0.0,
+              "energy_kcal": 370.0,
+              "water_g": 11.0
+            },
+            "micronutrients": {
+              "calcium_mg": 142.0,
+              "iron_mg": 5.0,
+              "vitamin_a_iu": 0.0,
+              "vitamin_c_mg": 0.0
+            }
+          },
+          "flavor_profile": {
+            "sweetness_score": 0.0,
+            "bitterness_score": 0.0,
+            "umami_score": 0.0,
+            "sourness_score": 0.0,
+            "saltiness_score": 0.0,
+            "aroma_intensity": 0.0,
+            "texture_profile": "Powdery, fine, slightly elastic when hydrated"
+          },
+          "cost_per_kg_usd": 18.5,
+          "process_constraints": {
+            "min_qty_per_100_g": 0.0,
+            "max_qty_per_100_g": 100.0
+          },
+          "sources": [
+            "Web research context provided"
+          ]
+        },
+        "quantity_g": 20.0
+      }
+    ],
+    "description": "Baseline raw formulation prior to dehydration"
+  },
+  "seed_metadata": {
+    "target_recipe_weight_g": 100.0,
+    "total_weight_g": 100.0,
+    "method": "llm",
+    "decisions": [
+      {
+        "ingredient_id": "32",
+        "name": "Soy Protein Isolate",
+        "min_quantity_g": 0.0,
+        "max_quantity_g": 100.0,
+        "quantity_g": 40.0,
+        "source": "llm",
+        "note": null
+      },
+      {
+        "ingredient_id": "33",
+        "name": "Pea Protein Isolate",
+        "min_quantity_g": 0.0,
+        "max_quantity_g": 100.0,
+        "quantity_g": 40.0,
+        "source": "llm",
+        "note": null
+      },
+      {
+        "ingredient_id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+        "name": "Vital Wheat Gluten",
+        "min_quantity_g": 0.0,
+        "max_quantity_g": 100.0,
+        "quantity_g": 20.0,
+        "source": "llm",
+        "note": null
+      }
+    ]
+  },
+  "optimization_result": {
+    "optimized_recipes": [
+      {
+        "rank": 1,
+        "recipe": {
+          "name": "Seed Raw Blend (Dehydrated)",
+          "ingredients": [
+            {
+              "ingredient": {
+                "id": "32__dehydrated",
+                "name": "Soy Protein Isolate (Dehydrated)",
+                "category": "Protein Powder",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 86.55737704918033,
+                    "fat_g": 0.4918032786885246,
+                    "carbohydrate_g": 2.9508196721311473,
+                    "fiber_g": 1.9672131147540983,
+                    "energy_kcal": 363.9344262295082,
+                    "water_g": 10.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 196.72131147540983,
+                    "iron_mg": 7.868852459016393,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 0.5,
+                  "bitterness_score": 1.2,
+                  "umami_score": 4.8,
+                  "sourness_score": 0.1,
+                  "saltiness_score": 0.5,
+                  "aroma_intensity": 2.8,
+                  "texture_profile": "powdery_fine"
+                },
+                "cost_per_kg_usd": 27.540983606557376,
+                "process_constraints": null,
+                "sources": []
+              },
+              "quantity_g": 40.308370044052865
+            },
+            {
+              "ingredient": {
+                "id": "33__dehydrated",
+                "name": "Pea Protein Isolate (Dehydrated)",
+                "category": "Protein Powder",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 84.06593406593407,
+                    "fat_g": 1.978021978021978,
+                    "carbohydrate_g": 3.956043956043956,
+                    "fiber_g": 2.967032967032967,
+                    "energy_kcal": 375.8241758241758,
+                    "water_g": 10.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 79.12087912087912,
+                    "iron_mg": 6.428571428571429,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 0.6,
+                  "bitterness_score": 0.8,
+                  "umami_score": 3.2,
+                  "sourness_score": 0.1,
+                  "saltiness_score": 0.4,
+                  "aroma_intensity": 3.1,
+                  "texture_profile": "powdery_grainy"
+                },
+                "cost_per_kg_usd": 31.64835164835165,
+                "process_constraints": null,
+                "sources": []
+              },
+              "quantity_g": 40.08810572687225
+            },
+            {
+              "ingredient": {
+                "id": "8e26be52-c811-4643-afe7-c7ae1ca498f1__dehydrated",
+                "name": "Vital Wheat Gluten (Dehydrated)",
+                "category": "Protein",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 75.84269662921349,
+                    "fat_g": 1.0112359550561798,
+                    "carbohydrate_g": 13.146067415730338,
+                    "fiber_g": 0.0,
+                    "energy_kcal": 374.1573033707865,
+                    "water_g": 10.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 143.59550561797752,
+                    "iron_mg": 5.056179775280899,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 0.0,
+                  "bitterness_score": 0.0,
+                  "umami_score": 0.0,
+                  "sourness_score": 0.0,
+                  "saltiness_score": 0.0,
+                  "aroma_intensity": 0.0,
+                  "texture_profile": "Powdery, fine, slightly elastic when hydrated"
+                },
+                "cost_per_kg_usd": 18.707865168539325,
+                "process_constraints": null,
+                "sources": []
+              },
+              "quantity_g": 19.603524229074893
+            }
+          ],
+          "description": "Baseline raw formulation prior to dehydration [Dehydrated]"
+        },
+        "raw_recipe": {
+          "name": "Seed Raw Blend",
+          "ingredients": [
+            {
+              "ingredient": {
+                "id": "32",
+                "name": "Soy Protein Isolate",
+                "category": "Protein Powder",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 88.0,
+                    "fat_g": 0.5,
+                    "carbohydrate_g": 3.0,
+                    "fiber_g": 2.0,
+                    "energy_kcal": 370.0,
+                    "water_g": 8.5
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 200.0,
+                    "iron_mg": 8.0,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 0.5,
+                  "bitterness_score": 1.2,
+                  "umami_score": 4.8,
+                  "sourness_score": 0.1,
+                  "saltiness_score": 0.5,
+                  "aroma_intensity": 2.8,
+                  "texture_profile": "powdery_fine"
+                },
+                "cost_per_kg_usd": 28.0,
+                "process_constraints": {
+                  "min_qty_per_100_g": null,
+                  "max_qty_per_100_g": null
+                },
+                "sources": [
+                  "nan"
+                ]
+              },
+              "quantity_g": 39.647577092511014
+            },
+            {
+              "ingredient": {
+                "id": "33",
+                "name": "Pea Protein Isolate",
+                "category": "Protein Powder",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 85.0,
+                    "fat_g": 2.0,
+                    "carbohydrate_g": 4.0,
+                    "fiber_g": 3.0,
+                    "energy_kcal": 380.0,
+                    "water_g": 9.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 80.0,
+                    "iron_mg": 6.5,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 0.6,
+                  "bitterness_score": 0.8,
+                  "umami_score": 3.2,
+                  "sourness_score": 0.1,
+                  "saltiness_score": 0.4,
+                  "aroma_intensity": 3.1,
+                  "texture_profile": "powdery_grainy"
+                },
+                "cost_per_kg_usd": 32.0,
+                "process_constraints": {
+                  "min_qty_per_100_g": null,
+                  "max_qty_per_100_g": null
+                },
+                "sources": [
+                  "nan"
+                ]
+              },
+              "quantity_g": 39.647577092511014
+            },
+            {
+              "ingredient": {
+                "id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+                "name": "Vital Wheat Gluten",
+                "category": "Protein",
+                "nutritional_profile": {
+                  "macronutrients": {
+                    "protein_g": 75.0,
+                    "fat_g": 1.0,
+                    "carbohydrate_g": 13.0,
+                    "fiber_g": 0.0,
+                    "energy_kcal": 370.0,
+                    "water_g": 11.0
+                  },
+                  "micronutrients": {
+                    "calcium_mg": 142.0,
+                    "iron_mg": 5.0,
+                    "vitamin_a_iu": 0.0,
+                    "vitamin_c_mg": 0.0
+                  }
+                },
+                "flavor_profile": {
+                  "sweetness_score": 0.0,
+                  "bitterness_score": 0.0,
+                  "umami_score": 0.0,
+                  "sourness_score": 0.0,
+                  "saltiness_score": 0.0,
+                  "aroma_intensity": 0.0,
+                  "texture_profile": "Powdery, fine, slightly elastic when hydrated"
+                },
+                "cost_per_kg_usd": 18.5,
+                "process_constraints": {
+                  "min_qty_per_100_g": 0.0,
+                  "max_qty_per_100_g": 100.0
+                },
+                "sources": [
+                  "Web research context provided"
+                ]
+              },
+              "quantity_g": 19.823788546255507
+            }
+          ],
+          "description": "Baseline raw formulation prior to dehydration"
+        },
+        "total_weight_g": 100.0,
+        "raw_total_weight_g": 99.1,
+        "total_cost_usd": 2.75,
+        "cost_per_100g_usd": 2.75,
+        "scores": {
+          "overall_fitness": 0.05,
+          "nutrition_score": 1.0,
+          "cost_score": 1.0,
+          "flavor_score": 0.0
+        },
+        "nutrition_details": {
+          "protein": 1.0,
+          "fat": 1.0,
+          "carbohydrate": 1.0,
+          "fiber": 1.0,
+          "water": 1.0,
+          "energy": 1.0
+        },
+        "cost_details": {
+          "cost_per_kg": 27.45594713656388,
+          "cost_per_100g": 2.745594713656388,
+          "total_cost": 2.745594713656388,
+          "desirability": {
+            "cost_per_kg": 1.0
+          }
+        },
+        "constraints_met": false,
+        "violations": [
+          "Missing mandatory ingredient: 32",
+          "Missing mandatory ingredient: 33",
+          "Missing mandatory ingredient: 8e26be52-c811-4643-afe7-c7ae1ca498f1"
+        ]
+      }
+    ],
+    "generations_run": 0,
+    "total_evaluations": 2,
+    "best_fitness": 0.050000000000000044,
+    "average_fitness": 0.050000000000000044,
+    "fitness_history": [
+      0.050000000000000044,
+      0.050000000000000044
+    ],
+    "diversity_history": [],
+    "criteria_used": {
+      "nutritional_targets": {
+        "min_protein_g": 60.0,
+        "max_protein_g": 60.0,
+        "min_fat_g": 0.0,
+        "max_fat_g": 100.0,
+        "min_carbohydrate_g": 0.0,
+        "max_carbohydrate_g": 100.0,
+        "min_fiber_g": 0.0,
+        "max_fiber_g": 100.0,
+        "min_water_g": 0.0,
+        "max_water_g": 10.0,
+        "min_energy_kcal": 0.0,
+        "max_energy_kcal": 1000.0,
+        "min_calcium_mg": 0.0,
+        "min_iron_mg": 0.0,
+        "min_vitamin_a_iu": 0.0,
+        "min_vitamin_c_mg": 0.0
+      },
+      "flavor_targets": null,
+      "cost_constraints": {
+        "max_cost_per_kg": 100.0,
+        "max_cost_per_100g": 10.0,
+        "target_cost_per_kg": null,
+        "cost_weight": 1.0
+      },
+      "ingredient_constraints": {
+        "mandatory_ingredient_ids": [
+          {
+            "ingredient_id": "32",
+            "min_quantity_g": null,
+            "max_quantity_g": null
+          },
+          {
+            "ingredient_id": "33",
+            "min_quantity_g": null,
+            "max_quantity_g": null
+          },
+          {
+            "ingredient_id": "8e26be52-c811-4643-afe7-c7ae1ca498f1",
+            "min_quantity_g": 0.0,
+            "max_quantity_g": 100.0
+          }
+        ],
+        "forbidden_ingredient_ids": [],
+        "allowed_categories": null,
+        "min_ingredients": 3,
+        "max_ingredients": 7,
+        "min_quantity_g": 0.0,
+        "max_quantity_g": 100.0
+      },
+      "objectives": {
+        "nutrition_weight": 1.0,
+        "cost_weight": 1.0,
+        "flavor_weight": 0.0
+      },
+      "target_recipe_weight_g": 100.0
+    },
+    "execution_time_seconds": 0.0012221336364746094
+  }
+}

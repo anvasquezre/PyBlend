@@ -1,0 +1,13 @@
+@startuml
+title Dehydration Module: Yield and Moisture
+
+start
+:Raw ingredient mass r_i;
+:Apply yield y_i;
+:Compute dehydrated mass d_i;
+:Aggregate powder moisture;
+:Check target moisture bound;
+:Emit dehydration-ready load;
+stop
+
+@enduml

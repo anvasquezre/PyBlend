@@ -1,0 +1,11 @@
+@startuml
+title Step 9: Final Artifacts
+
+start
+:Package optimized blend;
+:Generate raw load sheet;
+:Attach citations and rationale;
+:Export for prototyping;
+stop
+
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+title Step 8: Optimization Loop
+
+start
+:Define objective
+(cost or density);
+:Apply nutrition constraints;
+:Apply moisture and mass bounds;
+:Solve LP/MIP;
+:Return optimized raw +
+ dehydrated quantities;
+stop
+
+@enduml

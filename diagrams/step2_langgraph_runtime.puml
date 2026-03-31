@@ -1,0 +1,12 @@
+@startuml
+title Step 2: LangGraph Runtime Orchestration
+
+start
+:Build DAG from pipeline nodes;
+:Spawn runtime and execution context;
+:Run parallel research tasks;
+:Synchronize at merge barrier;
+:Execute sequential resolution and optimization;
+stop
+
+@enduml

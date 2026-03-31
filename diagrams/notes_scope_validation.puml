@@ -1,0 +1,15 @@
+@startuml
+title Notes on Scope: Validation Phases
+
+start
+:Formulation output;
+:Lab prototyping
+(texture, taste);
+:Process validation
+(drying, stability);
+:Shelf-life testing;
+:Regulatory review;
+:Production readiness;
+stop
+
+@enduml

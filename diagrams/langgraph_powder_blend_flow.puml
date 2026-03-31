@@ -1,0 +1,24 @@
+@startuml
+title LangGraph Flow: Powdered Blend Ideation to Optimization
+
+start
+:Collect initial nutritional constraints
+(target macros, moisture, cost);
+:Spawn LangGraph runtime;
+
+fork
+  :OpenAI Deep Search Node\n- scan web for ingredient trends\n- fetch dehydration tips;
+  :Synthesize candidate raw ingredients;
+fork again
+  :Vector DB Similar Recipe Node\n- retrieve comparable blends\n- extract frequently paired items;
+  :Rank similar formulations;
+end fork
+
+:Insight Merger Node\n- unify research outputs\n- propose raw mix for dehydration;
+:Resolver Node\n- map names to internal DB IDs\n- detect missing entries\n- suggest replacements;
+:Constraint Annotator\n- assign min/max gram bounds\n- ensure feasibility;
+:Optimizer Node (RecipeOptimizerDehydratedFixed)\n- optimize raw + dehydrated quantities\n- enforce nutritional targets;
+:Emit optimized powdered blend\n+ dehydration-ready raw load;
+stop
+
+@enduml

@@ -1,0 +1,34 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{\numberline {1}Marco Teórico}{5}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Orquestación de Flujos de Trabajo Basada en Grafos}{5}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Agentes LLM para la Extracción de Información y la Generación de Salidas Estructuradas}{6}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Arquitectura de Agentes y Uso de Herramientas}{6}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Extracción de Información a partir de Texto No Estructurado}{7}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Salida Estructurada y Cumplimiento del Esquema}{7}{subsection.1.2.3}%
+\contentsline {subsection}{\numberline {1.2.4}Planificación y Generación de Instrucciones}{8}{subsection.1.2.4}%
+\contentsline {section}{\numberline {1.3}Recuperación de Información: Búsqueda Vectorial y Coincidencia Léxica}{9}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Embeddings Densos y Similitud Coseno}{9}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Embeddings Vectoriales Nutricionales}{9}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}Recuperación Léxica TF-IDF}{11}{subsection.1.3.3}%
+\contentsline {subsection}{\numberline {1.3.4}Recuperación Híbrida y Fusión de Puntuaciones}{12}{subsection.1.3.4}%
+\contentsline {section}{\numberline {1.4}Normalización Nutricional}{12}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Optimización con Restricciones en la Formulación de Alimentos}{13}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Variables de Decisión y Límites}{13}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Formulaciones Lineales y No Lineales}{14}{subsection.1.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Restricción de Humedad}{14}{subsection.1.5.3}%
+\contentsline {section}{\numberline {1.6}Optimización Multiobjetivo mediante Funciones de Deseabilidad}{15}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Balance de Masa en la Deshidratación}{17}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Bases de Datos de Productos Alimentarios Etiquetados como Corpus de Recuperación}{18}{section.1.8}%
+\contentsline {chapter}{\numberline {2}Metodología: De la Ideación a la Optimización de Mezclas en Polvo}{19}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Visión General del Flujo de Trabajo}{19}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Paso 1: Definición del Resumen Nutricional}{22}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Paso 2: Iniciar el Entorno de Ejecución de LangGraph}{22}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Paso 3: Nodo de Búsqueda Profunda OpenAI (Investigación Remota)}{23}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Paso 4: Nodo de Recetas Similares en Base de Datos Vectorial (Recuperación Local)}{24}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Paso 5: Nodo de Fusión de Perspectivas}{27}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Paso 6: Nodo Resolutor (Mapeo al Repositorio)}{29}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Paso 7: Nodo Anotador de Restricciones}{30}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Paso 8: Nodo de Optimización (RecipeOptimizerDehydratedFixed)}{31}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Paso 9: Emisión de Artefactos Finales}{31}{section.2.10}%
+\contentsline {section}{\numberline {2.11}Reproducibilidad y Trazabilidad}{32}{section.2.11}%
+\contentsline {section}{\numberline {2.12}Notas sobre el Alcance}{34}{section.2.12}%

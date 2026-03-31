@@ -1,0 +1,480 @@
+"""LangGraph workflow for designing dehydrated powdered blends from raw inputs.
+
+This module wires a LangGraph state machine that mirrors the diagram in
+`diagrams/langgraph_powder_blend_flow.puml`. It uses LangChain structured
+output for criteria extraction, DeepSearch (remote OpenAI pipeline) for
+ingredient inspiration, and LocalDeepSearch (on-disk vector databases) for
+comparable formulations. The final optimizer node hooks into the real
+`RecipeOptimizerDehydratedFixed` implementation.
+
+Usage
+-----
+$ python -m workflows.powder_blend_langgraph
+
+The sample run seeds default nutritional constraints, runs both search
+services, and prints the optimizer payload returned by the graph.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import List, Optional
+
+from pydantic import BaseModel
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# Add project root to sys.path for local imports
+import sys
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+
+def log_step(message: str) -> None:
+    """Lightweight console logger for workflow progress."""
+
+    print(f"[PowderBlendWorkflow] {message}")
+
+
+try:
+    from langgraph.graph import END, START, StateGraph
+except ImportError as exc:  # pragma: no cover - dependency guard
+    raise ImportError(
+        "LangGraph is required for this workflow. Install via `pip install langgraph`."
+    ) from exc
+
+from langchain_openai import ChatOpenAI
+
+from src.deepsearch.criteria_extraction import CriteriaExtractionService
+from src.deepsearch.ingredient_resolver_service import IngredientResolverService
+from src.deepsearch.resolver_agent import LangChainResolverAgent
+from src.deepsearch.insight_merger_service import InsightMergerService
+from src.deepsearch.local_service import LocalDeepSearch
+from src.deepsearch.seed_recipe_service import SeedRecipeRequest, SeedRecipeService
+from src.deepsearch.service import DeepSearch
+from src.models import (
+    CostConstraints,
+    Ingredient,
+    IngredientConstraints,
+    MandatoryIngredient,
+    NutritionalTargets,
+    OptimizationCriteria,
+    OptimizationObjectives,
+    OptimizationResult,
+    Recipe,
+)
+from src.models.deepsearch import DeepSearchRequest, DeepSearchResponse
+from src.nutritional_analysis import NutritionalProfileCalculator
+from src.recipe_optimization.optimizer import RecipeOptimizerDehydratedFixed
+from src.repositories import CSVIngredientRepository
+from src.repositories.query_service import BrandedFoodQueryService
+
+INGREDIENT_CSV = PROJECT_ROOT / "data" / "ingredients.csv"
+INGREDIENT_REPOSITORY = CSVIngredientRepository(str(INGREDIENT_CSV))
+
+
+# ---------------------------------------------------------------------------
+# Graph state
+# ---------------------------------------------------------------------------
+
+
+class PowderBlendState(BaseModel):
+    """Shared LangGraph state passed between nodes."""
+
+    criteria_prompt: Optional[str] = None
+    criteria: Optional[OptimizationCriteria] = None
+    target_moisture_percent: Optional[float] = None
+    deep_search_response: Optional[DeepSearchResponse] = None
+    local_search_response: Optional[DeepSearchResponse] = None
+    merged_response: Optional[DeepSearchResponse] = None
+    resolved_ingredients: Optional[List[Ingredient]] = None
+    base_recipe: Optional[Recipe] = None
+    seed_metadata: Optional[dict] = None
+    optimization_result: Optional[OptimizationResult] = None
+
+
+# ---------------------------------------------------------------------------
+# Default criteria (used as fallback when LLM extraction fails)
+# ---------------------------------------------------------------------------
+
+
+def _default_criteria() -> OptimizationCriteria:
+    """Fallback criteria used when the caller does not supply one."""
+
+    return OptimizationCriteria(
+        nutritional_targets=NutritionalTargets(
+            min_protein_g=80.0,
+            max_protein_g=85.0,
+            min_carbohydrate_g=10.0,
+            max_carbohydrate_g=35.0,
+            min_fat_g=2.0,
+            max_fat_g=12.0,
+            min_fiber_g=6.0,
+            max_fiber_g=18.0,
+            min_water_g=0.0,
+            max_water_g=8.0,
+            min_energy_kcal=320.0,
+            max_energy_kcal=460.0,
+        ),
+        ingredient_constraints=IngredientConstraints(
+            min_ingredients=5,
+            max_ingredients=8,
+            min_quantity_g=0.1,
+            max_quantity_g=100.0,
+            mandatory_ingredient_ids=[],
+        ),
+        cost_constraints=CostConstraints(max_cost_per_kg=80.0),
+        objectives=OptimizationObjectives(
+            nutrition_weight=2.0,
+            cost_weight=1.0,
+            flavor_weight=0.5,
+        ),
+        target_recipe_weight_g=100.0,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Shared helpers
+# ---------------------------------------------------------------------------
+
+
+def _build_deepsearch_request(state: PowderBlendState) -> DeepSearchRequest:
+    """Build a DeepSearchRequest from the current workflow state."""
+
+    prompt = state.criteria_prompt or "Design a dehydrated powdered blend with high protein and vibrant produce."
+    criteria = state.criteria
+    max_ingredients = criteria.ingredient_constraints.max_ingredients if criteria else 6
+    return DeepSearchRequest(
+        query=prompt,
+        max_ingredients=min(max_ingredients, 20),
+        max_recipes=4,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Module-level nodes (no service dependencies)
+# ---------------------------------------------------------------------------
+
+
+def collect_constraints_node(state: PowderBlendState) -> PowderBlendState:
+    """Apply default criteria and moisture percent when the LLM extraction was skipped."""
+
+    updates: dict = {}
+    if state.criteria is None:
+        updates["criteria"] = _default_criteria()
+        log_step("Criteria defaulted to baseline configuration")
+    if state.target_moisture_percent is None:
+        updates["target_moisture_percent"] = 5.0
+        log_step("Applied default target moisture percent")
+    return updates
+
+
+
+def _sanitize_qty(value: float | None, *, positive_only: bool = False) -> float | None:
+    """Return *value* if it is a finite, usable quantity; otherwise ``None``."""
+    import math
+
+    if value is None or math.isnan(value) or math.isinf(value):
+        return None
+    if positive_only and value <= 0:
+        return None
+    return value
+
+
+def _normalize_zero_bounds(
+    min_value: float | None, max_value: float | None
+) -> tuple[float | None, float | None]:
+    if min_value == 0 and max_value == 0:
+        return None, None
+    return min_value, max_value
+
+
+def constraint_annotator_node(state: PowderBlendState) -> PowderBlendState:
+    """Attach the resolver-derived bounds to the optimization criteria."""
+
+    resolved: List[Ingredient] = state.resolved_ingredients or []
+    criteria = state.criteria
+
+    mandatory: List[MandatoryIngredient] = []
+    for ingredient in resolved:
+        pc = ingredient.process_constraints
+        raw_min = pc.min_qty_per_100_g if pc else None
+        raw_max = pc.max_qty_per_100_g if pc else None
+        raw_min, raw_max = _normalize_zero_bounds(raw_min, raw_max)
+        mandatory.append(
+            MandatoryIngredient(
+                ingredient_id=ingredient.id,
+                min_quantity_g=_sanitize_qty(raw_min),
+                max_quantity_g=_sanitize_qty(raw_max, positive_only=True),
+            )
+        )
+
+    n = len(resolved)
+    orig = criteria.ingredient_constraints
+    # Preserve the original range but ensure it is consistent with the
+    # resolved count: min cannot exceed n, max cannot be less than n.
+    new_min = min(orig.min_ingredients, n)
+    new_max = max(orig.max_ingredients, n)
+
+    ingredient_constraints = orig.model_copy(
+        update={
+            "mandatory_ingredient_ids": mandatory,
+            "min_ingredients": new_min,
+            "max_ingredients": new_max,
+        }
+    )
+    updated_criteria = criteria.model_copy(
+        update={"ingredient_constraints": ingredient_constraints}
+    )
+
+    log_step(
+        f"Constraint annotator: {n} resolved ingredients, "
+        f"ingredient count range [{new_min}, {new_max}] "
+        f"(original [{orig.min_ingredients}, {orig.max_ingredients}])"
+    )
+    for item in mandatory:
+        log_step(
+            " • %s -> min %.2f g / max %.2f g"
+            % (item.ingredient_id, item.min_quantity_g or 0.0, item.max_quantity_g or 0.0)
+        )
+    return {"criteria": updated_criteria}
+
+
+def optimizer_node(state: PowderBlendState) -> PowderBlendState:
+    """Run RecipeOptimizerDehydratedFixed with the resolved ingredient set."""
+
+    criteria = state.criteria
+    ingredient_ids = [ing.id for ing in state.resolved_ingredients or []]
+    optimizer = RecipeOptimizerDehydratedFixed(
+        ingredient_repository=INGREDIENT_REPOSITORY,
+        criteria=criteria,
+        target_moisture_percent=state.target_moisture_percent,
+    )
+
+    base_recipe_payload = state.base_recipe
+    base_recipe = _coerce_recipe(base_recipe_payload) if base_recipe_payload else None
+    optimization_result: OptimizationResult = optimizer.optimize(
+        base_recipe=base_recipe,
+        ingredient_ids=None if base_recipe is not None else ingredient_ids,
+    )
+
+    log_step("Optimizer completed dehydrated fixed-ingredient run")
+    best_recipe = optimization_result.optimized_recipes[0]
+    raw_weights = best_recipe.get("raw_recipe")
+    if raw_weights:
+        raw_recipe = _coerce_recipe(raw_weights)
+        log_step("Raw load distribution after optimization:")
+        for ri in raw_recipe.ingredients:
+            log_step(f" • {ri.ingredient.name}: {ri.quantity_g:.2f} g")
+
+    return {"optimization_result": optimization_result}
+
+
+# ---------------------------------------------------------------------------
+# Graph builder (service-injected nodes defined as closures)
+# ---------------------------------------------------------------------------
+
+
+def build_powder_blend_graph(
+    deep_search_service: DeepSearch,
+    local_search_service: LocalDeepSearch,
+    criteria_extraction_service: CriteriaExtractionService,
+    insight_merger_service: InsightMergerService,
+    resolver_service: IngredientResolverService,
+    seed_recipe_service: SeedRecipeService,
+) -> StateGraph:
+    """Compose the StateGraph with all workflow nodes wired together."""
+
+    def extract_criteria_node(state: PowderBlendState) -> PowderBlendState:
+        """Delegate criteria extraction to CriteriaExtractionService."""
+
+        brief = state.criteria_prompt or "Design a dehydrated powdered blend with high protein and vibrant produce."
+        try:
+            result = criteria_extraction_service.extract(brief)
+            log_step("Structured criteria extracted via CriteriaExtractionService")
+            return {
+                "criteria": result.criteria,
+                "target_moisture_percent": result.target_moisture_percent,
+            }
+        except Exception as exc:  # pragma: no cover - LLM failure fallback
+            log_step(f"Criteria extraction failed ({exc}); will apply defaults")
+            return {}
+
+    def deep_search_node(state: PowderBlendState) -> PowderBlendState:
+        """Query DeepSearch (OpenAI pipeline) for ingredient inspiration."""
+
+        request = _build_deepsearch_request(state)
+        response: DeepSearchResponse = deep_search_service.search(request)
+        log_step(f"DeepSearch returned {len(response.ingredients)} ingredient ideas")
+        return {"deep_search_response": response}
+
+    def vector_search_node(state: PowderBlendState) -> PowderBlendState:
+        """Query LocalDeepSearch (on-disk vector DB) for comparable formulations."""
+
+        request = _build_deepsearch_request(state)
+        response: DeepSearchResponse = local_search_service.search(request)
+        log_step(f"LocalDeepSearch returned {len(response.ingredients)} ingredient matches")
+        return {"local_search_response": response}
+
+    def insight_merger_node(state: PowderBlendState) -> PowderBlendState:
+        """Delegate merging and ranking to InsightMergerService."""
+
+        query = state.criteria_prompt or "Design a dehydrated powdered blend with high protein and vibrant produce."
+        criteria = state.criteria
+        max_ing = criteria.ingredient_constraints.max_ingredients if criteria else None
+        web_response = state.deep_search_response
+        local_response = state.local_search_response
+        merged = insight_merger_service.merge(
+            query=query,
+            web_response=web_response,
+            local_response=local_response,
+            max_ingredients=max_ing,
+        )
+        log_step(
+            f"InsightMergerService selected {len(merged.ingredients)} ingredients"
+            f" ({len(merged.insights)} insights)"
+        )
+        return {"merged_response": merged}
+
+    def resolver_node(state: PowderBlendState) -> PowderBlendState:
+        """Delegate ingredient resolution to IngredientResolverService."""
+
+        merged = state.merged_response
+        candidate_names = [idea.name for idea in merged.ingredients] if merged else []
+        resolved = resolver_service.resolve(candidate_names)
+        log_step(f"IngredientResolverService resolved {len(resolved)} ingredients")
+        return {"resolved_ingredients": resolved}
+
+    def seed_recipe_node(state: PowderBlendState) -> PowderBlendState:
+        """Propose an initial raw recipe via SeedRecipeService."""
+
+        resolved: List[Ingredient] = state.resolved_ingredients or []
+        if not resolved:
+            log_step("Seed recipe skipped: no resolved ingredients available")
+            return {}
+
+        criteria = state.criteria
+        if criteria is None:
+            log_step("Seed recipe skipped: criteria not available")
+            return {}
+        request = SeedRecipeRequest(ingredients=resolved, criteria=criteria)
+        result = seed_recipe_service.generate(request)
+
+        log_step(
+            f"Seed recipe assembled with {len(result.base_recipe.ingredients)} ingredients"
+            f" (total {result.base_recipe.get_total_weight_g():.1f} g)"
+        )
+        for decision in result.metadata.decisions:
+            log_step(
+                " • %s -> %.2f g (bounds %.2f–%.2f, %s)"
+                % (
+                    decision.name,
+                    decision.quantity_g,
+                    decision.min_quantity_g,
+                    decision.max_quantity_g,
+                    decision.source,
+                )
+            )
+
+        return {
+            "base_recipe": result.base_recipe,
+            "seed_metadata": result.metadata.model_dump(),
+        }
+
+    graph = StateGraph(PowderBlendState)
+    graph.add_node("extract_criteria", extract_criteria_node)
+    graph.add_node("collect_constraints", collect_constraints_node)
+    graph.add_node("deep_search", deep_search_node)
+    graph.add_node("vector_search", vector_search_node)
+    graph.add_node("insight_merger", insight_merger_node)
+    graph.add_node("resolver", resolver_node)
+    graph.add_node("constraint_annotator", constraint_annotator_node)
+    graph.add_node("seed_recipe", seed_recipe_node)
+    graph.add_node("optimizer", optimizer_node)
+
+    graph.add_edge(START, "extract_criteria")
+    graph.add_edge("extract_criteria", "collect_constraints")
+    graph.add_edge("collect_constraints", "deep_search")
+    graph.add_edge("collect_constraints", "vector_search")
+    graph.add_edge("deep_search", "insight_merger")
+    graph.add_edge("vector_search", "insight_merger")
+    graph.add_edge("insight_merger", "resolver")
+    graph.add_edge("resolver", "constraint_annotator")
+    graph.add_edge("constraint_annotator", "seed_recipe")
+    graph.add_edge("seed_recipe", "optimizer")
+    graph.add_edge("optimizer", END)
+
+    return graph
+
+
+# ---------------------------------------------------------------------------
+# Sample runner
+# ---------------------------------------------------------------------------
+
+
+def run_sample() -> OptimizationResult:
+    """Execute the compiled graph with empty initial state."""
+
+    import litellm
+
+    llm = ChatOpenAI(model="gpt-4.1-mini", temperature=0)
+    query_service = BrandedFoodQueryService.from_artifacts()
+    local_search_svc = LocalDeepSearch(query_service=query_service)
+    deep_search_svc = DeepSearch(llm_client=litellm)
+    extraction_svc = CriteriaExtractionService(llm=llm)
+    merger_svc = InsightMergerService(llm=llm)
+    seed_recipe_svc = SeedRecipeService(llm=llm)
+    resolver_svc = IngredientResolverService(
+        agent=LangChainResolverAgent(
+            repository=INGREDIENT_REPOSITORY,
+            llm=llm,
+            deep_search_service=deep_search_svc,
+        )
+    )
+
+    workflow = build_powder_blend_graph(
+        deep_search_service=deep_search_svc,
+        local_search_service=local_search_svc,
+        criteria_extraction_service=extraction_svc,
+        insight_merger_service=merger_svc,
+        resolver_service=resolver_svc,
+        seed_recipe_service=seed_recipe_svc,
+    ).compile()
+    final_state = workflow.invoke({})
+    return final_state["optimization_result"]
+
+
+def _coerce_recipe(recipe_payload: object) -> Recipe:
+    """Convert serialized recipe payloads back into Recipe models."""
+
+    if isinstance(recipe_payload, Recipe):
+        return recipe_payload
+    if isinstance(recipe_payload, dict):
+        return Recipe.model_validate(recipe_payload)
+    raise TypeError(f"Unsupported recipe payload type: {type(recipe_payload)!r}")
+
+
+if __name__ == "__main__":
+    result = run_sample()
+    print("Optimization result keys:", list(result.model_fields.keys()))
+    first_recipe = result.optimized_recipes[0]
+    print("Top dehydrated recipe cost per 100g:", first_recipe["cost_per_100g_usd"])
+    analyzer = NutritionalProfileCalculator()
+
+    dehydrated_recipe = _coerce_recipe(first_recipe["recipe"])
+    print("Top dehydrated recipe ingredients:")
+    for ri in dehydrated_recipe.ingredients:
+        print(f" - {ri.ingredient.name}: {ri.quantity_g:.1f} g")
+
+    raw_recipe_payload = first_recipe.get("raw_recipe")
+    raw_recipe = _coerce_recipe(raw_recipe_payload) if raw_recipe_payload else None
+    if raw_recipe is not None:
+        print("Raw load prior to dehydration:")
+        for ri in raw_recipe.ingredients:
+            print(f" - {ri.ingredient.name}: {ri.quantity_g:.1f} g")
+
+    summary = analyzer.get_nutrition_summary(dehydrated_recipe)
+    per_100g = summary["per_100g"]["macronutrients"]
+    print("Top dehydrated recipe nutritional profile (per 100g):")
+    for label, value in per_100g.items():
+        print(f"   {label}: {value:.2f}")

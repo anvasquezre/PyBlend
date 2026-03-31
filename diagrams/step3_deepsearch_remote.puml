@@ -1,0 +1,15 @@
+@startuml
+title Step 3: Remote Deep Search Pipeline
+
+start
+:Planning model
+(generate researcher instructions);
+:Deep research model
+(web search + optional file search);
+:Formatter model
+(structure JSON with citations);
+:Emit ingredient ideas,
+recipes, insights;
+stop
+
+@enduml

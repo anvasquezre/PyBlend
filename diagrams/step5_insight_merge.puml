@@ -1,0 +1,12 @@
+@startuml
+title Step 5: Insight Merger
+
+start
+:Collect remote + local candidates;
+:Deduplicate and reconcile names;
+:Prioritize by feasibility
+and source quality;
+:Assemble unified candidate set;
+stop
+
+@enduml
