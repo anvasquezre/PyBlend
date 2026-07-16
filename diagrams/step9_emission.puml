@@ -1,11 +1,11 @@
 @startuml
-title Step 9: Final Artifacts
+title Paso 9: Artefactos Finales
 
 start
-:Package optimized blend;
-:Generate raw load sheet;
-:Attach citations and rationale;
-:Export for prototyping;
+:Empaquetar mezcla optimizada;
+:Generar hoja de carga cruda;
+:Adjuntar citas y justificación;
+:Exportar para prototipado;
 stop
 
 @enduml

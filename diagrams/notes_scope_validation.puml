@@ -1,15 +1,15 @@
 @startuml
-title Notes on Scope: Validation Phases
+title Notas de Alcance: Fases de Validación
 
 start
-:Formulation output;
-:Lab prototyping
-(texture, taste);
-:Process validation
-(drying, stability);
-:Shelf-life testing;
-:Regulatory review;
-:Production readiness;
+:Salida de formulación;
+:Prototipado en laboratorio
+(textura, sabor);
+:Validación de proceso
+(secado, estabilidad);
+:Pruebas de vida útil;
+:Revisión regulatoria;
+:Preparación para producción;
 stop
 
 @enduml

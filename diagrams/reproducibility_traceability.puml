@@ -1,15 +1,15 @@
 @startuml
-title Reproducibility and Traceability
+title Reproducibilidad y Trazabilidad
 
 start
-:Version data sources;
-:Log model parameters;
-:Store search outputs
-with citations;
-:Record optimization
-constraints and solver settings;
-:Enable reruns
-with fixed inputs;
+:Versionar fuentes de datos;
+:Registrar parámetros del modelo;
+:Almacenar resultados de búsqueda
+con citas;
+:Registrar restricciones de optimización
+y configuración del solucionador;
+:Permitir re-ejecuciones
+con entradas fijas;
 stop
 
 @enduml

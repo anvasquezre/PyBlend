@@ -1,10 +1,10 @@
 @startuml
-title Placeholder: Ingredient Contribution Breakdown
+title Marcador: Desglose de Contribución de Ingredientes
 
-rectangle "Ingredient A %" as a
-rectangle "Ingredient B %" as b
-rectangle "Ingredient C %" as c
-rectangle "Other %" as o
+rectangle "Ingrediente A %" as a
+rectangle "Ingrediente B %" as b
+rectangle "Ingrediente C %" as c
+rectangle "Otros %" as o
 
  a -down- b
  b -down- c

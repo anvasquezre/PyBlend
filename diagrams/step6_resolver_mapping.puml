@@ -1,13 +1,13 @@
 @startuml
-title Step 6: Resolver Mapping to Repository
+title Paso 6: Mapeo del Resolvedor al Repositorio
 
 start
-:Receive candidate ingredient names;
-:Lookup by name and category;
-:Map to internal IDs;
-:Detect missing entries;
-:Suggest replacements
-or create placeholders;
+:Recibir nombres de ingredientes candidatos;
+:Búsqueda por nombre y categoría;
+:Mapear a IDs internos;
+:Detectar entradas faltantes;
+:Sugerir reemplazos
+o crear marcadores;
 stop
 
 @enduml

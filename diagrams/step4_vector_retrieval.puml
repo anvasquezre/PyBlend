@@ -1,17 +1,17 @@
 @startuml
-title Step 4: Local Vector + TF-IDF Retrieval
+title Paso 4: Recuperación Vectorial + TF-IDF Local
 
 start
-:Build query representation
-(semantic + lexical);
-:Vector search
-(cosine similarity);
-:TF-IDF search
-(lexical similarity);
-:Score fusion
-(weighted sum);
-:Rerank and filter;
-:Emit local candidates;
+:Construir representación de consulta
+(semántica + léxica);
+:Búsqueda vectorial
+(similitud coseno);
+:Búsqueda TF-IDF
+(similitud léxica);
+:Fusión de puntajes
+(suma ponderada);
+:Re-rankear y filtrar;
+:Emitir candidatos locales;
 stop
 
 @enduml

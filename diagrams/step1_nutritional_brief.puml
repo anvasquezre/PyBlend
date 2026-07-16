@@ -1,15 +1,15 @@
 @startuml
-title Step 1: Nutritional Brief Structuring
+title Paso 1: Estructuración del Brief Nutricional
 
 start
-:Collect nutritional targets
-(macros, moisture, cost, tags);
-:Normalize inputs
-(per-100g targets, units);
-:Validate constraints
-(ranges, missing values);
-:Create DeepSearchRequest
-+ constraint bundle;
+:Recopilar objetivos nutricionales
+(macros, humedad, costo, etiquetas);
+:Normalizar entradas
+(objetivos por 100 g, unidades);
+:Validar restricciones
+(rangos, valores faltantes);
+:Crear DeepSearchRequest
++ paquete de restricciones;
 stop
 
 @enduml
