@@ -1,15 +1,15 @@
 @startuml
-title Paso 3: Pipeline de Búsqueda Profunda Remota
+title Step 3: Remote Deep Search Pipeline
 
 start
-:Modelo de planificación
-(generar instrucciones para el investigador);
-:Modelo de investigación profunda
-(búsqueda web + búsqueda de archivos opcional);
-:Modelo formateador
-(estructurar JSON con citas);
-:Emitir ideas de ingredientes,
-recetas, hallazgos;
+:Planning model
+(generate researcher instructions);
+:Deep research model
+(web search + optional file search);
+:Formatter model
+(structure JSON with citations);
+:Emit ingredient ideas,
+recipes, insights;
 stop
 
 @enduml

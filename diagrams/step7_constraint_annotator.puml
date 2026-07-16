@@ -1,13 +1,13 @@
 @startuml
-title Paso 7: Anotación de Restricciones
+title Step 7: Constraint Annotation
 
 start
-:Cargar ingredientes resueltos;
-:Asignar límites inferior/superior;
-:Aplicar exclusiones e
-inclusiones obligatorias;
-:Verificar factibilidad;
-:Emitir conjunto de restricciones;
+:Load resolved ingredients;
+:Assign lower/upper bounds;
+:Apply exclusions and
+mandatory inclusions;
+:Check feasibility;
+:Emit constraint set;
 stop
 
 @enduml

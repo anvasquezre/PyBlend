@@ -1,12 +1,12 @@
 @startuml
-title Paso 5: Fusionador de Hallazgos
+title Step 5: Insight Merger
 
 start
-:Recopilar candidatos remotos y locales;
-:Deduplicar y reconciliar nombres;
-:Priorizar por factibilidad
-y calidad de fuente;
-:Ensamblar conjunto unificado de candidatos;
+:Collect remote + local candidates;
+:Deduplicate and reconcile names;
+:Prioritize by feasibility
+and source quality;
+:Assemble unified candidate set;
 stop
 
 @enduml

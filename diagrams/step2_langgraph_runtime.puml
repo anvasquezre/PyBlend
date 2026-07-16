@@ -1,12 +1,12 @@
 @startuml
-title Paso 2: Orquestación del Entorno de Ejecución LangGraph
+title Step 2: LangGraph Runtime Orchestration
 
 start
-:Construir DAG desde nodos del pipeline;
-:Inicializar entorno y contexto de ejecución;
-:Ejecutar tareas de investigación en paralelo;
-:Sincronizar en barrera de fusión;
-:Ejecutar resolución y optimización secuencial;
+:Build DAG from pipeline nodes;
+:Spawn runtime and execution context;
+:Run parallel research tasks;
+:Synchronize at merge barrier;
+:Execute sequential resolution and optimization;
 stop
 
 @enduml

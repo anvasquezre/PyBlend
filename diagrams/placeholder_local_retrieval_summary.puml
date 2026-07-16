@@ -1,9 +1,9 @@
 @startuml
-title Marcador: Resumen de Recuperación Local
+title Placeholder: Local Retrieval Summary
 
-rectangle "Distribución de Puntajes" as dist
-rectangle "Categorías Principales" as cats
-rectangle "Ingredientes Principales" as ingred
+rectangle "Score Distribution" as dist
+rectangle "Top Categories" as cats
+rectangle "Top Ingredients" as ingred
 
  dist -down- cats
  cats -down- ingred

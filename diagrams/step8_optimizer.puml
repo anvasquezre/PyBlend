@@ -1,14 +1,14 @@
 @startuml
-title Paso 8: Bucle de Optimización
+title Step 8: Optimization Loop
 
 start
-:Definir objetivo
-(costo o densidad);
-:Aplicar restricciones nutricionales;
-:Aplicar límites de humedad y masa;
-:Resolver LP/MIP;
-:Retornar cantidades crudas +
-deshidratadas optimizadas;
+:Define objective
+(cost or density);
+:Apply nutrition constraints;
+:Apply moisture and mass bounds;
+:Solve LP/MIP;
+:Return optimized raw +
+ dehydrated quantities;
 stop
 
 @enduml

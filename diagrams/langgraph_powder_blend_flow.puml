@@ -1,24 +1,24 @@
 @startuml
-title Flujo LangGraph: Ideación a Optimización de Mezcla en Polvo
+title LangGraph Flow: Powdered Blend Ideation to Optimization
 
 start
-:Recopilar restricciones nutricionales iniciales
-(macros objetivo, humedad, costo);
-:Inicializar entorno de ejecución LangGraph;
+:Collect initial nutritional constraints
+(target macros, moisture, cost);
+:Spawn LangGraph runtime;
 
 fork
-  :Nodo Búsqueda Profunda Remota\n- rastrear web por tendencias de ingredientes\n- obtener consejos de deshidratación;
-  :Sintetizar ingredientes crudos candidatos;
+  :OpenAI Deep Search Node\n- scan web for ingredient trends\n- fetch dehydration tips;
+  :Synthesize candidate raw ingredients;
 fork again
-  :Nodo Vector DB Recetas Similares\n- recuperar mezclas comparables\n- extraer combinaciones frecuentes;
-  :Clasificar formulaciones similares;
+  :Vector DB Similar Recipe Node\n- retrieve comparable blends\n- extract frequently paired items;
+  :Rank similar formulations;
 end fork
 
-:Nodo Fusionador de Hallazgos\n- unificar resultados de investigación\n- proponer mezcla cruda para deshidratación;
-:Nodo Resolvedor\n- mapear nombres a IDs de BD interna\n- detectar entradas faltantes\n- sugerir reemplazos;
-:Anotador de Restricciones\n- asignar límites mín/máx en gramos\n- garantizar factibilidad;
-:Nodo Optimizador (RecipeOptimizerDehydratedFixed)\n- optimizar cantidades crudas y deshidratadas\n- cumplir objetivos nutricionales;
-:Emitir mezcla en polvo optimizada\n+ carga cruda lista para deshidratación;
+:Insight Merger Node\n- unify research outputs\n- propose raw mix for dehydration;
+:Resolver Node\n- map names to internal DB IDs\n- detect missing entries\n- suggest replacements;
+:Constraint Annotator\n- assign min/max gram bounds\n- ensure feasibility;
+:Optimizer Node (RecipeOptimizerDehydratedFixed)\n- optimize raw + dehydrated quantities\n- enforce nutritional targets;
+:Emit optimized powdered blend\n+ dehydration-ready raw load;
 stop
 
 @enduml

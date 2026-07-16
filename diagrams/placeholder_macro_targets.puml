@@ -1,8 +1,8 @@
 @startuml
-title Marcador: Objetivos vs. Salida de Macronutrientes
+title Placeholder: Macronutrient Targets vs Output
 
-rectangle "Objetivos" as tgt
-rectangle "Salida Optimizada" as out
+rectangle "Targets" as tgt
+rectangle "Optimized Output" as out
 rectangle "Delta" as delta
 
  tgt -right- out
