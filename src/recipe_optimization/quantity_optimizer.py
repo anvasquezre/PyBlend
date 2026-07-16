@@ -1,12 +1,12 @@
 """
 Numerical optimization for ingredient quantities.
-Uses scipy.optimize to find optimal quantities for a given set of ingredients.
+Uses differential_evolution (global) followed by L-BFGS-B polishing.
 """
 
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
-from scipy.optimize import Bounds, minimize
+from scipy.optimize import Bounds, differential_evolution, minimize  # Bounds kept for L-BFGS-B polish
 
 from src.models import (
     Ingredient,
@@ -76,34 +76,45 @@ class QuantityOptimizer:
             # Start with midpoint of each bound
             initial_quantities = np.array([(b[0] + b[1]) / 2 for b in bounds_list])
 
-        # Objective function: negative fitness (we minimize)
+        # Objective function: negative fitness (we minimise)
         def objective(quantities: np.ndarray) -> float:
             recipe = self._create_recipe(ingredients, quantities)
             score = fitness_evaluator.evaluate(recipe)
-            # Return negative fitness because we're minimizing
             return -score.overall_fitness
 
-        # Optimize
-        result = minimize(
+        # --- Phase 1: global search with Differential Evolution ---
+        # population-based, gradient-free; handles flat tops and kinks well.
+        de_result = differential_evolution(
             objective,
-            initial_quantities,
-            method="L-BFGS-B",
-            bounds=bounds,
-            options={
-                "maxiter": 100,
-                "ftol": 1e-6,
-            },
+            bounds=bounds_list,
+            maxiter=500,
+            tol=1e-7,
+            seed=42,
+            popsize=15,
+            mutation=(0.5, 1.5),
+            recombination=0.7,
+            polish=False,   # we run our own polish step below
+            init="latinhypercube",
         )
 
-        if result.success:
-            optimal_quantities = result.x
-            optimal_fitness = -result.fun  # Convert back to positive
+        de_best = de_result.x
+        de_fitness = -de_result.fun
+
+        # --- Phase 2: L-BFGS-B polish from the DE winner ---
+        polish_result = minimize(
+            objective,
+            de_best,
+            method="L-BFGS-B",
+            bounds=bounds,
+            options={"maxiter": 500, "ftol": 1e-9},
+        )
+
+        if polish_result.fun <= de_result.fun:
+            optimal_quantities = polish_result.x
+            optimal_fitness = -polish_result.fun
         else:
-            # If optimization failed, return initial quantities
-            optimal_quantities = initial_quantities
-            recipe = self._create_recipe(ingredients, initial_quantities)
-            score = fitness_evaluator.evaluate(recipe)
-            optimal_fitness = score.overall_fitness
+            optimal_quantities = de_best
+            optimal_fitness = de_fitness
 
         return optimal_quantities, optimal_fitness
 

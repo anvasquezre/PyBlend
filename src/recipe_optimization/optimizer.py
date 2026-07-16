@@ -702,12 +702,14 @@ class RecipeOptimizer:
         self, population: List[Recipe], fitness_scores: List[RecipeScore]
     ) -> List[dict]:
         """Select and format top N recipes, scaled to target weight"""
-        # Sort by fitness
         ranked = sorted(
             zip(population, fitness_scores),
             key=lambda x: x[1].overall_fitness,
             reverse=True,
         )
+        feasible = [pair for pair in ranked if pair[1].constraints_met]
+        if feasible:
+            ranked = feasible
 
         results = []
         for i, (recipe, score) in enumerate(ranked[: self.config.num_results]):
@@ -840,6 +842,12 @@ class RecipeOptimizerFixed:
 
         scaled_recipe = self._scale_to_target_weight(optimized_recipe)
         scaled_score = self.fitness_evaluator.evaluate(scaled_recipe)
+
+        if not scaled_score.constraints_met:
+            logger.warning(
+                "Optimized recipe violates hard constraints: %s",
+                "; ".join(scaled_score.violations),
+            )
 
         logger.debug(
             "Optimized overall fitness after scaling: %.4f",
@@ -1118,6 +1126,11 @@ class RecipeOptimizerDehydratedFixed(RecipeOptimizerFixed):
         )
 
         scaled_score = self.fitness_evaluator.evaluate(scaled_raw_recipe)
+        if not scaled_score.constraints_met:
+            logger.warning(
+                "Optimized recipe violates hard constraints: %s",
+                "; ".join(scaled_score.violations),
+            )
         logger.debug(
             "Optimized dehydrated fitness after scaling: %.4f",
             scaled_score.overall_fitness,

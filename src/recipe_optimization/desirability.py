@@ -4,6 +4,8 @@ import math
 from abc import ABC, abstractmethod
 from typing import Optional
 
+_LOG_FLOOR = 1e-10  # prevents log(0) in geometric mean
+
 
 class DesirabilityFunction(ABC):
     """
@@ -192,7 +194,7 @@ class RangeDesirability(DesirabilityFunction):
             margin = range_size * self.soft_margin
             if margin > 0:
                 violation = (self.min_value - value) / margin
-                return max(0.0, 1.0 - violation)
+                return max(0.0, math.exp(-violation))
             return 0.0
 
         if self.max_value is not None and value > self.max_value:
@@ -205,7 +207,7 @@ class RangeDesirability(DesirabilityFunction):
             margin = range_size * self.soft_margin
             if margin > 0:
                 violation = (value - self.max_value) / margin
-                return max(0.0, 1.0 - violation)
+                return max(0.0, math.exp(-violation))
             return 0.0
 
         # Within range
@@ -291,7 +293,11 @@ class CompositeDesirability:
 
     def calculate(self, values: dict[str, float]) -> tuple[float, dict[str, float]]:
         """
-        Calculate composite desirability using weighted arithmetic mean.
+        Calculate composite desirability using weighted geometric mean.
+
+        The geometric mean ensures that a near-zero score on *any* objective
+        pulls the overall score towards zero, preventing one strong objective
+        from masking failures on another.
 
         Args:
             values: Dict mapping objective names to their values
@@ -300,7 +306,7 @@ class CompositeDesirability:
             Tuple of (overall_desirability, individual_desirabilities)
         """
         individual = {}
-        weighted_sum = 0.0
+        weighted_log_sum = 0.0
 
         for name, (func, _) in self.functions.items():
             if name not in values:
@@ -309,11 +315,11 @@ class CompositeDesirability:
             desirability = func.calculate(values[name])
             individual[name] = desirability
 
-            # Weighted arithmetic mean
             weight = self.normalized_weights[name]
-            weighted_sum += desirability * weight
+            weighted_log_sum += weight * math.log(max(desirability, _LOG_FLOOR))
 
-        return weighted_sum, individual
+        overall = math.exp(weighted_log_sum)
+        return overall, individual
 
     def add_function(self, name: str, func: DesirabilityFunction, weight: float = 1.0):
         """Add a new desirability function"""

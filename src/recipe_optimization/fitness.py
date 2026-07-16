@@ -442,6 +442,29 @@ class FitnessEvaluator:
                     f"{ri.quantity_g}g > {constraints.max_quantity_g}g"
                 )
 
+        # Hard checks for macronutrient ranges (per 100g)
+        targets = self.criteria.nutritional_targets
+        if targets is not None:
+            nutrition = self.nutritional_calculator.calculate_recipe_nutrition(recipe)
+            macro = nutrition.macronutrients
+            macro_checks = [
+                ("protein", macro.protein_g, targets.min_protein_g, targets.max_protein_g, "g"),
+                ("fat", macro.fat_g, targets.min_fat_g, targets.max_fat_g, "g"),
+                ("carbohydrate", macro.carbohydrate_g, targets.min_carbohydrate_g, targets.max_carbohydrate_g, "g"),
+                ("fiber", macro.fiber_g, targets.min_fiber_g, targets.max_fiber_g, "g"),
+                ("water", macro.water_g, targets.min_water_g, targets.max_water_g, "g"),
+                ("energy", macro.energy_kcal, targets.min_energy_kcal, targets.max_energy_kcal, "kcal"),
+            ]
+            for name, value, min_v, max_v, unit in macro_checks:
+                if min_v is not None and value < min_v:
+                    violations.append(
+                        f"{name.title()} too low: {value:.1f}{unit} < {min_v}{unit}"
+                    )
+                if max_v is not None and value > max_v:
+                    violations.append(
+                        f"{name.title()} too high: {value:.1f}{unit} > {max_v}{unit}"
+                    )
+
         return violations
 
     def evaluate_population(self, recipes: List[Recipe]) -> List[RecipeScore]:
