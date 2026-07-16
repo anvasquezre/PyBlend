@@ -20,3 +20,7 @@ docs/
 .env
 plantuml.jar
 2409.12832v3.pdf
+.claude/
+.github/
+arXiv-2409.12832v3/
+talk.md
