@@ -49,6 +49,8 @@ from src.deepsearch.criteria_extraction import CriteriaExtractionService
 from src.deepsearch.ingredient_resolver_service import IngredientResolverService
 from src.deepsearch.insight_merger_service import InsightMergerService
 from src.deepsearch.local_service import LocalDeepSearch
+from src.deepsearch.raw_ingredient_resolver_agent import RawIngredientResolverAgent
+from src.deepsearch.raw_ingredient_resolver_service import RawIngredientResolverService
 from src.deepsearch.resolver_agent import LangChainResolverAgent
 from src.deepsearch.seed_recipe_service import SeedRecipeService
 from src.deepsearch.service import DeepSearch
@@ -59,11 +61,13 @@ from src.nutritional_analysis import NutritionalProfileCalculator
 from src.repositories.query_service import BrandedFoodQueryService
 from workflows.powder_blend_langgraph import (
     INGREDIENT_REPOSITORY,
+    RAW_INGREDIENT_REPOSITORY,
     PowderBlendState,
     _coerce_recipe,
     build_powder_blend_graph,
     log_step,
 )
+from workflows.powder_blend_langgraph_ls import build_powder_blend_graph_ls
 
 SEP = "-" * 64
 
@@ -93,27 +97,29 @@ def _latest_checkpoint() -> Path:
 # ---------------------------------------------------------------------------
 
 RESUME_INJECTIONS: dict[frozenset, list[str]] = {
-    frozenset({"extract_criteria"}):     [],                       # re-run from scratch
-    frozenset({"collect_constraints"}):  ["extract_criteria"],
-    frozenset({"vector_search"}):        ["collect_constraints"],
-    frozenset({"deep_search"}):          ["vector_search"],
-    frozenset({"insight_merger"}):       ["deep_search"],
-    frozenset({"resolver"}):             ["insight_merger"],
-    frozenset({"constraint_annotator"}): ["resolver"],
-    frozenset({"seed_recipe"}):          ["constraint_annotator"],
-    frozenset({"optimizer"}):            ["seed_recipe"],
+    frozenset({"extract_criteria"}):          [],                       # re-run from scratch
+    frozenset({"collect_constraints"}):       ["extract_criteria"],
+    frozenset({"vector_search"}):             ["collect_constraints"],
+    frozenset({"deep_search"}):               ["vector_search"],
+    frozenset({"insight_merger"}):            ["deep_search"],
+    frozenset({"resolver"}):                  ["insight_merger"],
+    frozenset({"constraint_annotator"}):      ["resolver"],
+    frozenset({"seed_recipe"}):               ["constraint_annotator"],
+    frozenset({"optimizer"}):                 ["seed_recipe"],
+    frozenset({"raw_ingredient_resolver"}):   ["optimizer"],
 }
 
 NODE_TO_RESUME_KEY: dict[str, frozenset] = {
-    "extract_criteria":     frozenset({"extract_criteria"}),
-    "collect_constraints":  frozenset({"collect_constraints"}),
-    "vector_search":        frozenset({"vector_search"}),
-    "deep_search":          frozenset({"deep_search"}),
-    "insight_merger":       frozenset({"insight_merger"}),
-    "resolver":             frozenset({"resolver"}),
-    "constraint_annotator": frozenset({"constraint_annotator"}),
-    "seed_recipe":          frozenset({"seed_recipe"}),
-    "optimizer":            frozenset({"optimizer"}),
+    "extract_criteria":          frozenset({"extract_criteria"}),
+    "collect_constraints":       frozenset({"collect_constraints"}),
+    "vector_search":             frozenset({"vector_search"}),
+    "deep_search":               frozenset({"deep_search"}),
+    "insight_merger":            frozenset({"insight_merger"}),
+    "resolver":                  frozenset({"resolver"}),
+    "constraint_annotator":      frozenset({"constraint_annotator"}),
+    "seed_recipe":               frozenset({"seed_recipe"}),
+    "optimizer":                 frozenset({"optimizer"}),
+    "raw_ingredient_resolver":   frozenset({"raw_ingredient_resolver"}),
 }
 
 # Types stored directly as state channel values (nested models are handled by
@@ -155,11 +161,19 @@ def _build_services() -> dict:
                 deep_search_service=deep_search_svc,
             )
         ),
+        raw_ingredient_resolver_service=RawIngredientResolverService(
+            agent=RawIngredientResolverAgent(
+                repository=RAW_INGREDIENT_REPOSITORY,
+                llm=llm,
+                deep_search_service=deep_search_svc,
+            )
+        ),
     )
 
 
 def _make_thread_id() -> str:
-    return f"run-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    import uuid as _uuid
+    return f"run-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{_uuid.uuid4().hex[:6]}"
 
 
 # ---------------------------------------------------------------------------
@@ -167,8 +181,17 @@ def _make_thread_id() -> str:
 # ---------------------------------------------------------------------------
 
 
-def run(brief: str | None = None, thread_id: str | None = None) -> tuple[PowderBlendState, str]:
+def run(
+    brief: str | None = None,
+    thread_id: str | None = None,
+    optimizer_strategy: str = "desirability",
+) -> tuple[PowderBlendState, str]:
     """Compile and invoke the full graph.
+
+    Args:
+        brief: Natural-language brief passed to criteria extraction.
+        thread_id: Reuse an existing thread (for resume); auto-generated when None.
+        optimizer_strategy: ``"desirability"`` (default) or ``"least_squares"``.
 
     On success returns (final_state, thread_id).
     On failure dumps a checkpoint to outputs/powder_blend_checkpoint_{thread_id}.json and re-raises.
@@ -178,7 +201,12 @@ def run(brief: str | None = None, thread_id: str | None = None) -> tuple[PowderB
     tid = thread_id or _make_thread_id()
     config = {"configurable": {"thread_id": tid}}
 
-    workflow = build_powder_blend_graph(**services).compile(checkpointer=checkpointer)
+    graph_builder = (
+        build_powder_blend_graph_ls
+        if optimizer_strategy == "least_squares"
+        else build_powder_blend_graph
+    )
+    workflow = graph_builder(**services).compile(checkpointer=checkpointer)
     initial: PowderBlendState = {"criteria_prompt": brief} if brief else {}
 
     log_step(f"Starting run {tid} (brief: {brief or '(default)'})")
@@ -207,6 +235,7 @@ def run(brief: str | None = None, thread_id: str | None = None) -> tuple[PowderB
 def resume(
     checkpoint_path: str | Path | None = None,
     from_node: str | None = None,
+    optimizer_strategy: str = "desirability",
 ) -> tuple[PowderBlendState, str]:
     """Resume a failed run from a saved checkpoint.
 
@@ -219,6 +248,7 @@ def resume(
             node). Valid values: extract_criteria, collect_constraints,
             deep_search, vector_search, insight_merger, resolver,
             constraint_annotator, seed_recipe, optimizer.
+        optimizer_strategy: ``"desirability"`` (default) or ``"least_squares"``.
     """
     path = Path(checkpoint_path) if checkpoint_path else _latest_checkpoint()
     if not path.exists():
@@ -227,6 +257,9 @@ def resume(
     data = json.loads(path.read_text())
     tid = data["thread_id"]
     brief = data.get("brief")
+    # Fall back to the strategy stored in the checkpoint when not overridden
+    if optimizer_strategy == "desirability":
+        optimizer_strategy = data.get("optimizer_strategy", "desirability")
     saved_state = _deserialize_state(data["state"])
 
     if from_node is not None:
@@ -251,7 +284,13 @@ def resume(
 
     services = _build_services()
     checkpointer = _make_checkpointer()
-    workflow = build_powder_blend_graph(**services).compile(checkpointer=checkpointer)
+    graph_builder = (
+        build_powder_blend_graph_ls
+        if optimizer_strategy == "least_squares"
+        else build_powder_blend_graph
+    )
+    log_step(f"Resume optimizer strategy: {optimizer_strategy}")
+    workflow = graph_builder(**services).compile(checkpointer=checkpointer)
     config = {"configurable": {"thread_id": tid}}
 
     if not injections:
@@ -324,6 +363,8 @@ def _deserialize_state(data: dict) -> PowderBlendState:
         resolved_ingredients=[Ingredient.model_validate(i) for i in data["resolved_ingredients"]] if data.get("resolved_ingredients") else None,
         base_recipe=Recipe.model_validate(data["base_recipe"]) if data.get("base_recipe") else None,
         optimization_result=OptimizationResult.model_validate(data["optimization_result"]) if data.get("optimization_result") else None,
+        raw_resolved_ingredients=[Ingredient.model_validate(i) for i in data["raw_resolved_ingredients"]] if data.get("raw_resolved_ingredients") else None,
+        raw_recipe=Recipe.model_validate(data["raw_recipe"]) if data.get("raw_recipe") else None,
     )
 
 
@@ -463,6 +504,19 @@ def _print_optimized(result: OptimizationResult) -> None:
         print(f"  Total raw weight: {raw.get_total_weight_g():.1f} g")
 
 
+def _print_raw_recipe(state: PowderBlendState) -> None:
+    raw = state.get("raw_recipe")
+    if not raw:
+        return
+    print(f"\n{SEP}")
+    print("RAW INPUT RECIPE  (mass-balanced for spray-drying)")
+    print(SEP)
+    recipe = _coerce_recipe(raw)
+    for ri in recipe.ingredients:
+        print(f"  • {ri.ingredient.name}: {ri.quantity_g:.2f} g raw")
+    print(f"  Total raw weight: {recipe.get_total_weight_g():.1f} g")
+
+
 def _print_insights(state: PowderBlendState) -> None:
     merged = state.get("merged_response")
     if not merged or not merged.insights:
@@ -488,6 +542,7 @@ def _print_state(state: PowderBlendState) -> None:
     result = state.get("optimization_result")
     if result:
         _print_optimized(result)
+    _print_raw_recipe(state)
     print(f"\n{SEP}\n")
 
 

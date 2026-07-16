@@ -39,15 +39,16 @@ def log_step(message: str) -> None:
 
 
 _NODE_LABELS: dict[str, str] = {
-    "extract_criteria":     "Extracting Criteria",
-    "collect_constraints":  "Collecting Constraints",
-    "deep_search":          "Web Deep Search",
-    "vector_search":        "Vector Search",
-    "insight_merger":       "Merging Insights",
-    "resolver":             "Resolving Ingredients",
-    "constraint_annotator": "Annotating Constraints",
-    "seed_recipe":          "Building Seed Recipe",
-    "optimizer":            "Optimizing Recipe",
+    "extract_criteria":          "Extracting Criteria",
+    "collect_constraints":       "Collecting Constraints",
+    "deep_search":               "Web Deep Search",
+    "vector_search":             "Vector Search",
+    "insight_merger":            "Merging Insights",
+    "resolver":                  "Resolving Ingredients",
+    "constraint_annotator":      "Annotating Constraints",
+    "seed_recipe":               "Building Seed Recipe",
+    "optimizer":                 "Optimizing Recipe",
+    "raw_ingredient_resolver":   "Resolving Raw Ingredients",
 }
 
 
@@ -94,15 +95,48 @@ from src.models import (
     OptimizationObjectives,
     OptimizationResult,
     Recipe,
+    RecipeIngredient,
 )
 from src.models.deepsearch import DeepSearchRequest, DeepSearchResponse
 from src.nutritional_analysis import NutritionalProfileCalculator
-from src.recipe_optimization.optimizer import RecipeOptimizerDehydratedFixed
+from src.deepsearch.raw_ingredient_resolver_service import RawIngredientResolverService
+from src.recipe_optimization.optimizer import RecipeOptimizerFixed
+from src.recipe_optimization.protocols import RecipeOptimizerProtocol
 from src.repositories import CSVIngredientRepository
 from src.repositories.query_service import BrandedFoodQueryService
 
 INGREDIENT_CSV = PROJECT_ROOT / "data" / "ingredients.csv"
 INGREDIENT_REPOSITORY = CSVIngredientRepository(str(INGREDIENT_CSV))
+
+RAW_INGREDIENT_CSV = PROJECT_ROOT / "data" / "raw_ingredients.csv"
+RAW_INGREDIENT_REPOSITORY = CSVIngredientRepository(str(RAW_INGREDIENT_CSV))
+
+# ---------------------------------------------------------------------------
+# Optimizer strategy selection
+# ---------------------------------------------------------------------------
+# Switch between "desirability" (geometric-mean desirability functions) and
+# "least_squares" (weighted L2 regression to targets) by changing this value
+# or setting the environment variable OPTIMIZER_STRATEGY.
+import os as _os
+
+OPTIMIZER_STRATEGY: str = _os.environ.get("OPTIMIZER_STRATEGY", "desirability")
+
+
+def _build_optimizer(
+    criteria,
+    target_moisture_percent=None,
+) -> RecipeOptimizerProtocol:
+    """Factory returning a non-dehydrated fixed-ingredient optimizer.
+
+    Dehydration is no longer performed inside the optimizer; the downstream
+    ``raw_ingredient_resolver_node`` handles the powder→raw mass balance.
+    ``target_moisture_percent`` is retained as a parameter for API compatibility
+    but is not passed to the optimizer.
+    """
+    return RecipeOptimizerFixed(
+        ingredient_repository=INGREDIENT_REPOSITORY,
+        criteria=criteria,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -123,6 +157,9 @@ class PowderBlendState(BaseModel):
     base_recipe: Optional[Recipe] = None
     seed_metadata: Optional[dict] = None
     optimization_result: Optional[OptimizationResult] = None
+    # Raw-ingredient fields (populated by raw_ingredient_resolver_node)
+    raw_resolved_ingredients: Optional[List[Ingredient]] = None
+    raw_recipe: Optional[Recipe] = None
 
 
 # ---------------------------------------------------------------------------
@@ -225,10 +262,16 @@ def _rebuild_mandatory_constraints(
     criteria: OptimizationCriteria, ingredient_ids: List[str]
 ) -> OptimizationCriteria:
     ingredient_constraints = criteria.ingredient_constraints
-    mandatory = [
-        MandatoryIngredient(ingredient_id=ingredient_id)
-        for ingredient_id in ingredient_ids
-    ]
+    existing = {}
+    for item in ingredient_constraints.mandatory_ingredient_ids:
+        if isinstance(item, MandatoryIngredient):
+            existing[item.ingredient_id] = item
+    mandatory = []
+    for ingredient_id in ingredient_ids:
+        if ingredient_id in existing:
+            mandatory.append(existing[ingredient_id])
+        else:
+            mandatory.append(MandatoryIngredient(ingredient_id=ingredient_id))
     updated_constraints = ingredient_constraints.model_copy(
         update={"mandatory_ingredient_ids": mandatory}
     )
@@ -288,6 +331,31 @@ def constraint_annotator_node(state: PowderBlendState) -> PowderBlendState:
     return {"criteria": updated_criteria}
 
 
+def _raw_mass_balance(
+    powder_qty_g: float,
+    powder_water_g: float,
+    raw_water_g: float,
+) -> float:
+    """Compute raw ingredient quantity from a powder quantity via solids conservation.
+
+    Derivation (conservation of dry solids)::
+
+        powder_qty * (1 - powder_water_g/100) = raw_qty * (1 - raw_water_g/100)
+        raw_qty = powder_qty * (100 - powder_water_g) / (100 - raw_water_g)
+
+    Args:
+        powder_qty_g: Amount of powder ingredient (g).
+        powder_water_g: Water content of the powder per 100 g.
+        raw_water_g:  Water content of the raw ingredient per 100 g.
+
+    Returns:
+        Amount of raw ingredient required (g).
+    """
+    powder_solids = max(0.0, 100.0 - powder_water_g) / 100.0
+    raw_solids = max(0.001, 100.0 - raw_water_g) / 100.0  # guard against pure-water edge case
+    return powder_qty_g * powder_solids / raw_solids
+
+
 def optimizer_node(state: PowderBlendState) -> PowderBlendState:
     """Run RecipeOptimizerDehydratedFixed with the resolved ingredient set."""
 
@@ -323,11 +391,11 @@ def optimizer_node(state: PowderBlendState) -> PowderBlendState:
             )
         )
     )
-    optimizer = RecipeOptimizerDehydratedFixed(
-        ingredient_repository=INGREDIENT_REPOSITORY,
+    optimizer = _build_optimizer(
         criteria=criteria,
         target_moisture_percent=state.target_moisture_percent,
     )
+    log_step(f"Optimizer strategy: {OPTIMIZER_STRATEGY}")
     try:
         optimization_result: OptimizationResult = optimizer.optimize(
             base_recipe=base_recipe,
@@ -337,14 +405,12 @@ def optimizer_node(state: PowderBlendState) -> PowderBlendState:
         log_step(f"Optimizer failed: {exc}")
         raise
 
-    log_step("Optimizer completed dehydrated fixed-ingredient run")
+    log_step("Optimizer completed fixed-ingredient run")
     best_recipe = optimization_result.optimized_recipes[0]
-    raw_weights = best_recipe.get("raw_recipe")
-    if raw_weights:
-        raw_recipe = _coerce_recipe(raw_weights)
-        log_step("Raw load distribution after optimization:")
-        for ri in raw_recipe.ingredients:
-            log_step(f" • {ri.ingredient.name}: {ri.quantity_g:.2f} g")
+    optimized_recipe = _coerce_recipe(best_recipe["recipe"])
+    log_step("Optimized powder recipe:")
+    for ri in optimized_recipe.ingredients:
+        log_step(f" • {ri.ingredient.name}: {ri.quantity_g:.2f} g")
 
     return {"optimization_result": optimization_result}
 
@@ -361,6 +427,7 @@ def build_powder_blend_graph(
     insight_merger_service: InsightMergerService,
     resolver_service: IngredientResolverService,
     seed_recipe_service: SeedRecipeService,
+    raw_ingredient_resolver_service: RawIngredientResolverService,
 ) -> StateGraph:
     """Compose the StateGraph with all workflow nodes wired together."""
 
@@ -524,27 +591,91 @@ def build_powder_blend_graph(
             "seed_metadata": result.metadata.model_dump(),
         }
 
-    graph = StateGraph(PowderBlendState)
-    graph.add_node("extract_criteria", _wrap_node("extract_criteria", extract_criteria_node))
-    graph.add_node("collect_constraints", _wrap_node("collect_constraints", collect_constraints_node))
-    graph.add_node("deep_search", _wrap_node("deep_search", deep_search_node))
-    graph.add_node("vector_search", _wrap_node("vector_search", vector_search_node))
-    graph.add_node("insight_merger", _wrap_node("insight_merger", insight_merger_node))
-    graph.add_node("resolver", _wrap_node("resolver", resolver_node))
-    graph.add_node("constraint_annotator", _wrap_node("constraint_annotator", constraint_annotator_node))
-    graph.add_node("seed_recipe", _wrap_node("seed_recipe", seed_recipe_node))
-    graph.add_node("optimizer", _wrap_node("optimizer", optimizer_node))
+    def raw_ingredient_resolver_node(state: PowderBlendState) -> PowderBlendState:
+        """Map each optimized powder ingredient to its raw natural counterpart.
 
-    graph.add_edge(START, "extract_criteria")
-    graph.add_edge("extract_criteria", "collect_constraints")
-    graph.add_edge("collect_constraints", "vector_search")
-    graph.add_edge("vector_search", "deep_search")
-    graph.add_edge("deep_search", "insight_merger")
-    graph.add_edge("insight_merger", "resolver")
-    graph.add_edge("resolver", "constraint_annotator")
-    graph.add_edge("constraint_annotator", "seed_recipe")
-    graph.add_edge("seed_recipe", "optimizer")
-    graph.add_edge("optimizer", END)
+        Uses ``raw_ingredient_resolver_service`` to identify the raw form of every
+        ingredient in the best optimized recipe, then applies a dry-solids mass
+        balance to compute how much raw material is required to produce the
+        optimized powder quantities.
+        """
+        optimization_result = state.optimization_result
+        if not optimization_result or not optimization_result.optimized_recipes:
+            log_step("Raw ingredient resolver skipped: no optimization result")
+            return {}
+
+        best_data = optimization_result.optimized_recipes[0]
+        powder_recipe = _coerce_recipe(best_data["recipe"])
+
+        powder_pairs = [
+            (ri.ingredient.id, ri.ingredient.name)
+            for ri in powder_recipe.ingredients
+        ]
+        log_step(
+            f"Raw ingredient resolver: mapping {len(powder_pairs)} powder ingredient(s)"
+        )
+
+        raw_mapping = raw_ingredient_resolver_service.resolve(powder_pairs)
+
+        raw_recipe_ingredients = []
+        raw_resolved: List[Ingredient] = []
+        for ri in powder_recipe.ingredients:
+            raw_ingredient = raw_mapping.get(ri.ingredient.id)
+            if raw_ingredient is None:
+                log_step(
+                    f" ! No raw counterpart found for {ri.ingredient.name!r}; skipping"
+                )
+                continue
+
+            powder_water_g = ri.ingredient.nutritional_profile.macronutrients.water_g
+            raw_water_g = raw_ingredient.nutritional_profile.macronutrients.water_g
+            raw_qty_g = _raw_mass_balance(ri.quantity_g, powder_water_g, raw_water_g)
+
+            log_step(
+                f" • {ri.ingredient.name!r} ({ri.quantity_g:.2f} g powder, "
+                f"water={powder_water_g:.1f}%) → "
+                f"{raw_ingredient.name!r} ({raw_qty_g:.2f} g raw, "
+                f"water={raw_water_g:.1f}%)"
+            )
+            raw_recipe_ingredients.append(
+                RecipeIngredient(ingredient=raw_ingredient, quantity_g=raw_qty_g)
+            )
+            raw_resolved.append(raw_ingredient)
+
+        raw_recipe = Recipe(name="RawInputRecipe", ingredients=raw_recipe_ingredients)
+        log_step(
+            f"Raw ingredient resolver: {len(raw_recipe_ingredients)} ingredient(s) resolved, "
+            f"total raw weight {raw_recipe.get_total_weight_g():.1f} g"
+        )
+
+        return {
+            "raw_resolved_ingredients": raw_resolved,
+            "raw_recipe": raw_recipe,
+        }
+
+    graph = StateGraph(PowderBlendState)
+    graph.add_node("extract_criteria",         _wrap_node("extract_criteria",         extract_criteria_node))
+    graph.add_node("collect_constraints",      _wrap_node("collect_constraints",      collect_constraints_node))
+    graph.add_node("deep_search",              _wrap_node("deep_search",              deep_search_node))
+    graph.add_node("vector_search",            _wrap_node("vector_search",            vector_search_node))
+    graph.add_node("insight_merger",           _wrap_node("insight_merger",           insight_merger_node))
+    graph.add_node("resolver",                 _wrap_node("resolver",                 resolver_node))
+    graph.add_node("constraint_annotator",     _wrap_node("constraint_annotator",     constraint_annotator_node))
+    graph.add_node("seed_recipe",              _wrap_node("seed_recipe",              seed_recipe_node))
+    graph.add_node("optimizer",                _wrap_node("optimizer",                optimizer_node))
+    graph.add_node("raw_ingredient_resolver",  _wrap_node("raw_ingredient_resolver",  raw_ingredient_resolver_node))
+
+    graph.add_edge(START,                     "extract_criteria")
+    graph.add_edge("extract_criteria",        "collect_constraints")
+    graph.add_edge("collect_constraints",     "vector_search")
+    graph.add_edge("vector_search",           "deep_search")
+    graph.add_edge("deep_search",             "insight_merger")
+    graph.add_edge("insight_merger",          "resolver")
+    graph.add_edge("resolver",                "constraint_annotator")
+    graph.add_edge("constraint_annotator",    "seed_recipe")
+    graph.add_edge("seed_recipe",             "optimizer")
+    graph.add_edge("optimizer",               "raw_ingredient_resolver")
+    graph.add_edge("raw_ingredient_resolver", END)
 
     return graph
 
