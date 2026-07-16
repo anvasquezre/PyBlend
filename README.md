@@ -173,6 +173,18 @@ ingredients, and render per-run reports:
 
 Then open <http://localhost:8000>.
 
+The **Run Dashboard** lists every workflow output and lets you launch a new run from a
+natural-language brief:
+
+![Run Dashboard](screenshots/dashboard.png)
+
+Each run opens a full **report** — the brief, the pipeline trace, retrieval and merge results,
+resolved ingredients, and the optimization output:
+
+![Report — brief, pipeline, and ingredient discovery](screenshots/report-overview.png)
+
+![Report — resolved ingredients, optimization results, and raw spray-drying inputs](screenshots/report-results.png)
+
 ### Python API (standalone optimizer)
 
 The optimization library can be used directly:
