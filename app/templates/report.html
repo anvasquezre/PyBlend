@@ -134,6 +134,16 @@
         </select>
       </div>
 
+      <!-- Optimizer strategy -->
+      <div>
+        <label class="block text-xs text-slate-500 mb-1.5 font-medium">Optimizer</label>
+        <select x-model="optimizerStrategy" :disabled="running"
+                class="text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:opacity-50 bg-white">
+          <option value="desirability">Desirability functions</option>
+          <option value="least_squares">Least squares</option>
+        </select>
+      </div>
+
       <!-- Resume button -->
       <button @click="doResume()" :disabled="running"
               class="shrink-0 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors flex items-center gap-2">
@@ -169,6 +179,272 @@
         Failed: <span x-text="errorMsg" class="font-mono"></span>
       </div>
     </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Edit State & Resume ────────────────────────────────────────────── -->
+{% set edit_source = meta.get("edit_source") or ("result" if "result" in filename else "checkpoint") %}
+{% if meta.get("thread_id") or edit_source == "result" %}
+<div x-data='editPanel("{{ filename | e }}", "{{ edit_source }}")' x-init="init()" class="fade-in mb-6">
+  <div class="bg-white rounded-xl border border-violet-200 shadow-sm overflow-hidden">
+
+    <!-- Toggle header -->
+    <button @click="open = !open"
+            class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-violet-50 transition-colors">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-violet-600">Edit State &amp; Resume</h2>
+      </div>
+      <svg :class="open ? 'rotate-180' : ''"
+           class="w-4 h-4 text-slate-400 transition-transform duration-200"
+           fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </button>
+
+    <div x-show="open" x-cloak class="border-t border-violet-100 px-5 py-5 space-y-6">
+
+      <!-- Loading -->
+      <div x-show="loading" class="py-6 text-center text-slate-400 text-sm">Loading state…</div>
+
+      <template x-if="!loading">
+        <div class="space-y-6">
+
+          <!-- ── Nutritional Targets ─────────────────────────────────────── -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Nutritional Targets (per 100 g)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <template x-for="row in ntFields" :key="row.minKey">
+                <div class="bg-slate-50 rounded-lg p-3">
+                  <p class="text-xs font-medium text-slate-600 mb-2" x-text="row.label + ' (' + row.unit + ')'"></p>
+                  <div class="flex gap-1 items-center">
+                    <input type="number" step="0.1" min="0"
+                           :placeholder="'min'"
+                           x-model.number="nt[row.minKey]"
+                           class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+                    <span class="text-slate-300 text-xs shrink-0">–</span>
+                    <input type="number" step="0.1" min="0"
+                           :placeholder="'max'"
+                           x-model.number="nt[row.maxKey]"
+                           class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- ── Formulation Constraints ──────────────────────────────────── -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Formulation Constraints</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div class="bg-slate-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-slate-600 mb-2">Ingredients</p>
+                <div class="flex gap-1 items-center">
+                  <input type="number" step="1" min="1" x-model.number="ic.min_ingredients" placeholder="min"
+                         class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+                  <span class="text-slate-300 text-xs shrink-0">–</span>
+                  <input type="number" step="1" min="1" x-model.number="ic.max_ingredients" placeholder="max"
+                         class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+                </div>
+              </div>
+              <div class="bg-slate-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-slate-600 mb-2">Qty/ingredient (g)</p>
+                <div class="flex gap-1 items-center">
+                  <input type="number" step="0.1" min="0" x-model.number="ic.min_quantity_g" placeholder="min"
+                         class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+                  <span class="text-slate-300 text-xs shrink-0">–</span>
+                  <input type="number" step="0.1" min="0" x-model.number="ic.max_quantity_g" placeholder="max"
+                         class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+                </div>
+              </div>
+              <div class="bg-slate-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-slate-600 mb-2">Target weight (g)</p>
+                <input type="number" step="1" min="1" x-model.number="target_recipe_weight_g"
+                       class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+              </div>
+              <div class="bg-slate-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-slate-600 mb-2">Moisture (%)</p>
+                <input type="number" step="0.1" min="0" max="100" x-model.number="target_moisture_percent"
+                       class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+              </div>
+              <div class="bg-slate-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-slate-600 mb-2">Max cost ($/kg)</p>
+                <input type="number" step="0.1" min="0" x-model.number="cc.max_cost_per_kg"
+                       class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Objective Weights ────────────────────────────────────────── -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Objective Weights</h3>
+            <div class="grid grid-cols-3 gap-3 max-w-xs">
+              <div class="bg-slate-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-slate-600 mb-2">Nutrition</p>
+                <input type="number" step="0.1" min="0" x-model.number="obj.nutrition_weight"
+                       class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+              </div>
+              <div class="bg-slate-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-slate-600 mb-2">Cost</p>
+                <input type="number" step="0.1" min="0" x-model.number="obj.cost_weight"
+                       class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+              </div>
+              <div class="bg-slate-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-slate-600 mb-2">Flavor</p>
+                <input type="number" step="0.1" min="0" x-model.number="obj.flavor_weight"
+                       class="w-full text-xs border border-slate-200 rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white">
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Resolved Ingredients ─────────────────────────────────────── -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Resolved Ingredients</h3>
+
+            <!-- Current list with editable bounds -->
+            <div class="mb-3 overflow-x-auto">
+              <table x-show="resolvedIngredients.length > 0" class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="text-left text-slate-400 border-b border-slate-100">
+                    <th class="pb-1.5 pr-3 font-medium w-full">Ingredient</th>
+                    <th class="pb-1.5 pr-2 font-medium whitespace-nowrap">Min (g/100g)</th>
+                    <th class="pb-1.5 pr-2 font-medium whitespace-nowrap">Max (g/100g)</th>
+                    <th class="pb-1.5 w-6"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="ing in resolvedIngredients" :key="ing.id">
+                    <tr class="border-b border-slate-50 hover:bg-slate-50">
+                      <td class="py-1.5 pr-3">
+                        <span class="font-medium text-slate-800" x-text="ing.name"></span>
+                        <span class="ml-1.5 text-slate-400" x-text="ing.category"></span>
+                      </td>
+                      <td class="py-1.5 pr-2">
+                        <input type="number" min="0" step="0.1"
+                               :value="ing.min_qty ?? ''"
+                               @change="ing.min_qty = $event.target.value === '' ? null : Number($event.target.value)"
+                               placeholder="—"
+                               class="w-20 text-xs border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-violet-400 text-right">
+                      </td>
+                      <td class="py-1.5 pr-2">
+                        <input type="number" min="0" step="0.1"
+                               :value="ing.max_qty ?? ''"
+                               @change="ing.max_qty = $event.target.value === '' ? null : Number($event.target.value)"
+                               placeholder="—"
+                               class="w-20 text-xs border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-violet-400 text-right">
+                      </td>
+                      <td class="py-1.5">
+                        <button @click="removeIngredient(ing.id)"
+                                class="w-5 h-5 rounded-full flex items-center justify-center text-slate-300 hover:bg-red-100 hover:text-red-500 transition-colors text-sm leading-none">×</button>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+              <span x-show="resolvedIngredients.length === 0"
+                    class="text-xs text-slate-400 py-1 block">None — workflow will resolve ingredients from the merged search results.</span>
+            </div>
+
+            <!-- Search box + results -->
+            <div class="relative max-w-lg">
+              <div class="relative">
+                <input type="text" x-model="searchQuery"
+                       @input.debounce.350ms="doSearch()"
+                       placeholder="Search ingredient database by name or category…"
+                       class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 pr-9 focus:outline-none focus:ring-2 focus:ring-violet-400">
+                <svg x-show="searchLoading" class="animate-spin absolute right-2.5 top-2.5 w-4 h-4 text-slate-400"
+                     fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                </svg>
+              </div>
+              <div x-show="searchResults.length > 0"
+                   class="absolute z-20 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                <template x-for="r in searchResults" :key="r.id">
+                  <button @click="addIngredient(r)"
+                          :disabled="!!resolvedIngredients.find(i => i.id === r.id)"
+                          class="w-full text-left px-3 py-2 flex items-start justify-between gap-3 border-b border-slate-100 last:border-0
+                                 disabled:opacity-40 disabled:cursor-default hover:bg-slate-50 transition-colors">
+                    <div class="min-w-0">
+                      <span class="text-sm font-medium text-slate-800" x-text="r.name"></span>
+                      <span class="text-xs text-slate-400 ml-1.5" x-text="r.category"></span>
+                    </div>
+                    <div class="text-xs text-slate-500 shrink-0 text-right whitespace-nowrap">
+                      <span x-text="r.protein_g + 'g P'"></span>
+                      <span class="mx-1 text-slate-300">·</span>
+                      <span x-text="r.energy_kcal + ' kcal'"></span>
+                      <span class="mx-1 text-slate-300">·</span>
+                      <span x-text="'$' + r.cost_per_kg_usd + '/kg'"></span>
+                    </div>
+                  </button>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Save & Resume row ─────────────────────────────────────────── -->
+          <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2 items-center">
+              <select x-model="fromNode" :disabled="resuming"
+                      class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-violet-400 disabled:opacity-50">
+                <option value="">Auto (checkpoint position)</option>
+                {% for n in resume_nodes %}
+                <option value="{{ n.id }}">{{ n.label }}</option>
+                {% endfor %}
+              </select>
+              <select x-model="optimizerStrategy" :disabled="resuming"
+                      class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-violet-400 disabled:opacity-50"
+                      title="Optimizer strategy">
+                <option value="desirability">Desirability</option>
+                <option value="least_squares">Least squares</option>
+              </select>
+                    <button @click="justSave()" :disabled="saving || resuming"
+                      x-show="editSource === 'checkpoint'"
+                      class="text-sm border border-violet-300 text-violet-700 hover:bg-violet-50 disabled:opacity-40 px-4 py-2 rounded-lg transition-colors font-medium">
+                <span x-text="saving ? 'Saving…' : 'Save'"></span>
+              </button>
+              <button @click="saveAndResume()" :disabled="saving || resuming"
+                      class="text-sm bg-violet-600 hover:bg-violet-700 disabled:opacity-40 text-white px-5 py-2 rounded-lg transition-colors font-semibold flex items-center gap-2">
+                <svg x-show="!resuming" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <svg x-show="resuming" class="animate-spin w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                </svg>
+                <span x-text="resuming ? 'Running…' : 'Save &amp; Resume'"></span>
+              </button>
+            </div>
+
+            <!-- Feedback -->
+            <div class="text-xs shrink-0">
+              <span x-show="feedback === 'saved'" class="text-emerald-600 font-medium">Saved ✓</span>
+              <span x-show="feedback === 'completed'" class="text-emerald-600 font-medium">
+                Completed!
+                <a :href="'/report/' + resultFile" class="underline hover:text-emerald-700">View result →</a>
+              </span>
+              <span x-show="feedback === 'polling'" class="text-slate-500 flex items-center gap-1.5">
+                <svg class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                </svg>
+                Workflow running…
+              </span>
+              <span x-show="feedback && !['saved','completed','polling'].includes(feedback)"
+                    class="text-red-500" x-text="feedback"></span>
+            </div>
+          </div>
+
+        </div><!-- /template x-if -->
+      </template>
+
+    </div><!-- /x-show open -->
   </div>
 </div>
 {% endif %}
@@ -490,7 +766,7 @@
 {% set best = opt_result.get("optimized_recipes", [{}])[0] %}
 {% set scores = best.get("scores") or {} %}
 {% set deh_recipe = best.get("recipe") or {} %}
-{% set raw_recipe = best.get("raw_recipe") %}
+{% set raw_recipe = data.get("raw_recipe") %}
 {% set deh_ings = deh_recipe.get("ingredients") or [] %}
 {% set nutrition = best.get("nutrition_details") or {} %}
 
@@ -569,9 +845,9 @@
   <!-- Best recipe table + chart side by side -->
   <div class="grid lg:grid-cols-2 gap-4 mb-4">
 
-    <!-- Dehydrated recipe -->
+    <!-- Optimized powder recipe -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Best Dehydrated Recipe</p>
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Best Optimized Recipe (Powder)</p>
       {% if deh_ings %}
       <div class="space-y-2">
         {% set total_w = namespace(v=0) %}
@@ -608,19 +884,31 @@
     <canvas id="constraintChart" class="max-h-56"></canvas>
   </div>
 
-  <!-- Raw recipe -->
+  <!-- Raw inputs for spray-drying (state-level raw_recipe) -->
   {% if raw_recipe %}
   {% set raw_ings = raw_recipe.get("ingredients") or [] %}
   {% if raw_ings %}
-  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Raw Load Before Dehydration</p>
-    <div class="flex flex-wrap gap-3">
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 mt-4">
+    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
+      Raw Inputs for Spray-Drying
+      <span class="font-normal text-slate-400 normal-case tracking-normal ml-1">(mass-balanced from powder recipe)</span>
+    </p>
+    {% set total_raw = namespace(v=0) %}
+    {% for ri in raw_ings %}{% set total_raw.v = total_raw.v + ri.quantity_g %}{% endfor %}
+    <div class="space-y-2">
       {% for ri in raw_ings %}
-      <div class="bg-slate-50 rounded-lg border border-slate-100 px-3 py-2 text-sm">
-        <span class="font-medium text-slate-800">{{ ri.ingredient.name }}</span>
-        <span class="text-slate-400 ml-1.5">{{ ri.quantity_g | round(2) }} g</span>
+      <div>
+        <div class="flex justify-between text-sm mb-0.5">
+          <span class="text-slate-700 font-medium">{{ ri.ingredient.name }}</span>
+          <span class="text-slate-500">{{ ri.quantity_g | round(2) }} g</span>
+        </div>
+        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-teal-400 rounded-full score-bar"
+               style="width: {{ ((ri.quantity_g / total_raw.v) * 100) | round | int }}%"></div>
+        </div>
       </div>
       {% endfor %}
+      <p class="text-xs text-slate-400 text-right pt-1">Total raw: {{ total_raw.v | round(1) }} g</p>
     </div>
   </div>
   {% endif %}
@@ -784,6 +1072,7 @@ function resumePanel(filename, nextNodes) {
   return {
     filename,
     fromNode: defaultNode,
+    optimizerStrategy: 'desirability',
     running: false,
     jobId: null,
     jobStatus: '',
@@ -807,6 +1096,7 @@ function resumePanel(filename, nextNodes) {
           body: JSON.stringify({
             checkpoint: this.filename,
             from_node: this.fromNode || null,
+            optimizer_strategy: this.optimizerStrategy,
           }),
         });
         if (!resp.ok) {
@@ -841,6 +1131,210 @@ function resumePanel(filename, nextNodes) {
             this.running = false;
             this.errorMsg = job.error || 'Unknown error';
             this.status = '';
+          }
+        } catch (_) {}
+      }, 2500);
+    },
+  };
+}
+
+function editPanel(filename, editSource) {
+  return {
+    filename,
+    editSource,
+    open: false,
+    loading: true,
+
+    // form state
+    nt: { min_protein_g: null, max_protein_g: null, min_carbohydrate_g: null, max_carbohydrate_g: null,
+          min_fat_g: null, max_fat_g: null, min_fiber_g: null, max_fiber_g: null,
+          min_energy_kcal: null, max_energy_kcal: null, min_water_g: null, max_water_g: null },
+    ic: { min_ingredients: 6, max_ingredients: 8, min_quantity_g: 0, max_quantity_g: 100 },
+    cc: { max_cost_per_kg: null },
+    obj: { nutrition_weight: 5, cost_weight: 1, flavor_weight: 0 },
+    target_recipe_weight_g: 100,
+    target_moisture_percent: 4,
+
+    ntFields: [
+      { label: 'Protein',  unit: 'g',    minKey: 'min_protein_g',      maxKey: 'max_protein_g' },
+      { label: 'Carbs',    unit: 'g',    minKey: 'min_carbohydrate_g', maxKey: 'max_carbohydrate_g' },
+      { label: 'Fat',      unit: 'g',    minKey: 'min_fat_g',          maxKey: 'max_fat_g' },
+      { label: 'Fiber',    unit: 'g',    minKey: 'min_fiber_g',        maxKey: 'max_fiber_g' },
+      { label: 'Energy',   unit: 'kcal', minKey: 'min_energy_kcal',    maxKey: 'max_energy_kcal' },
+      { label: 'Water',    unit: 'g',    minKey: 'min_water_g',        maxKey: 'max_water_g' },
+    ],
+
+    // ingredient picker
+    resolvedIngredients: [],
+    searchQuery: '',
+    searchResults: [],
+    searchLoading: false,
+
+    // resume / feedback
+    fromNode: '',
+    optimizerStrategy: 'desirability',
+    saving: false,
+    resuming: false,
+    feedback: '',   // 'saved' | 'completed' | 'polling' | 'error message'
+    resultFile: null,
+    _poll: null,
+
+    async init() {
+      try {
+        const resp = await fetch(`/api/${this.editSource}/${this.filename}/edit`);
+        if (!resp.ok) throw new Error('Failed to load state');
+        const data = await resp.json();
+
+        const c = data.criteria || {};
+        const nt = c.nutritional_targets || {};
+        const ic = c.ingredient_constraints || {};
+        const cc = c.cost_constraints || {};
+        const obj = c.objectives || {};
+
+        Object.assign(this.nt, nt);
+        if (ic.min_ingredients != null) this.ic.min_ingredients = ic.min_ingredients;
+        if (ic.max_ingredients != null) this.ic.max_ingredients = ic.max_ingredients;
+        if (ic.min_quantity_g  != null) this.ic.min_quantity_g  = ic.min_quantity_g;
+        if (ic.max_quantity_g  != null) this.ic.max_quantity_g  = ic.max_quantity_g;
+        if (c.target_recipe_weight_g != null) this.target_recipe_weight_g = c.target_recipe_weight_g;
+        if (cc.max_cost_per_kg != null) this.cc.max_cost_per_kg = cc.max_cost_per_kg;
+        if (obj.nutrition_weight != null) this.obj.nutrition_weight = obj.nutrition_weight;
+        if (obj.cost_weight      != null) this.obj.cost_weight      = obj.cost_weight;
+        if (obj.flavor_weight    != null) this.obj.flavor_weight    = obj.flavor_weight;
+        if (data.target_moisture_percent != null) this.target_moisture_percent = data.target_moisture_percent;
+
+        this.resolvedIngredients = (data.resolved_ingredients || []).map(r => ({
+          id: r.id,
+          name: r.name,
+          category: r.category,
+          min_qty: r.min_qty ?? null,
+          max_qty: r.max_qty ?? null,
+        }));
+      } catch (e) {
+        console.error('editPanel init error', e);
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async doSearch() {
+      const q = this.searchQuery.trim();
+      if (!q) { this.searchResults = []; return; }
+      this.searchLoading = true;
+      try {
+        const resp = await fetch(`/api/ingredients/search?q=${encodeURIComponent(q)}&limit=15`);
+        this.searchResults = resp.ok ? await resp.json() : [];
+      } finally {
+        this.searchLoading = false;
+      }
+    },
+
+    addIngredient(ing) {
+      if (this.resolvedIngredients.find(i => i.id === ing.id)) return;
+      this.resolvedIngredients.push({ id: ing.id, name: ing.name, category: ing.category, min_qty: null, max_qty: null });
+      this.searchQuery = '';
+      this.searchResults = [];
+    },
+
+    removeIngredient(id) {
+      this.resolvedIngredients = this.resolvedIngredients.filter(i => i.id !== id);
+    },
+
+    _buildPayload() {
+      return {
+        criteria: {
+          nutritional_targets: this.nt,
+          ingredient_constraints: {
+            ...this.ic,
+            forbidden_ingredient_ids: [],
+          },
+          cost_constraints: this.cc,
+          objectives: this.obj,
+          target_recipe_weight_g: Number(this.target_recipe_weight_g),
+        },
+        resolved_ingredients: this.resolvedIngredients.map(i => ({
+          id: i.id,
+          min_qty: i.min_qty ?? null,
+          max_qty: i.max_qty ?? null,
+        })),
+        target_moisture_percent: Number(this.target_moisture_percent),
+      };
+    },
+
+    async _doSave() {
+      this.saving = true;
+      try {
+        const resp = await fetch(`/api/${this.editSource}/${this.filename}/edit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this._buildPayload()),
+        });
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({}));
+          throw new Error(err.detail || 'Save failed');
+        }
+        return true;
+      } catch (e) {
+        this.feedback = e.message;
+        return false;
+      } finally {
+        this.saving = false;
+      }
+    },
+
+    async justSave() {
+      this.feedback = '';
+      const ok = await this._doSave();
+      if (ok) this.feedback = 'saved';
+    },
+
+    async saveAndResume() {
+      this.feedback = '';
+      if (this.editSource === 'checkpoint') {
+        const ok = await this._doSave();
+        if (!ok) return;
+        this.feedback = 'saved';
+      }
+
+      this.resuming = true;
+      this.feedback = 'polling';
+      this.resultFile = null;
+      try {
+        const payload = this.editSource === 'checkpoint'
+          ? { checkpoint: this.filename, from_node: this.fromNode || null, optimizer_strategy: this.optimizerStrategy }
+          : { ...this._buildPayload(), from_node: this.fromNode || null, optimizer_strategy: this.optimizerStrategy };
+        const endpoint = this.editSource === 'checkpoint' ? '/api/resume' : `/api/result/${this.filename}/rerun`;
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({}));
+          throw new Error(err.detail || resp.statusText);
+        }
+        const data = await resp.json();
+        this._startPolling(data.job_id);
+      } catch (e) {
+        this.feedback = e.message;
+        this.resuming = false;
+      }
+    },
+
+    _startPolling(jobId) {
+      this._poll = setInterval(async () => {
+        try {
+          const resp = await fetch(`/api/job/${jobId}`);
+          const job = await resp.json();
+          if (job.status === 'completed') {
+            clearInterval(this._poll);
+            this.resuming = false;
+            this.resultFile = job.result_file;
+            this.feedback = 'completed';
+          } else if (job.status === 'failed') {
+            clearInterval(this._poll);
+            this.resuming = false;
+            this.feedback = job.error || 'Run failed';
           }
         } catch (_) {}
       }, 2500);
