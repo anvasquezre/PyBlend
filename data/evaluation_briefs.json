@@ -1,0 +1,320 @@
+[
+  {
+    "id": "brief-001",
+    "title": "Batido proteico vegano alto en proteina",
+    "locale": "es-CO",
+    "brief": "Mezcla en polvo vegana para batido proteico. Priorizar alto contenido de proteina, grasa moderada, carbohidratos moderados, sin lacteos ni derivados animales. Debe ser estable y con textura cremosa. Requisitos por 100 g: proteina 60-75 g, grasa 8-18 g, carbohidratos 10-25 g, fibra 6-16 g, energia 320-420 kcal.",
+    "dietary_tags": ["vegan", "dairy_free"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 60, "max": 75 },
+        "fat_g": { "min": 8, "max": 18 },
+        "carbohydrate_g": { "min": 10, "max": 25 },
+        "fiber_g": { "min": 6, "max": 16 },
+        "energy_kcal": { "min": 320, "max": 420 }
+      },
+      "cost": { "max_cost_per_kg": 80 },
+      "ingredient_count": { "min": 5, "max": 10 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 5
+    },
+    "feasible_ingredients": [
+      { "id": "33", "name": "Pea Protein Isolate", "role": "protein_base" },
+      { "id": "32", "name": "Soy Protein Isolate", "role": "protein_base" },
+      { "id": "02bed0", "name": "Hemp Protein Powder", "role": "protein_base" },
+      { "id": "42", "name": "Almond Flour", "role": "fat_source" },
+      { "id": "41", "name": "Coconut Flour", "role": "fat_source" },
+      { "id": "44", "name": "MCT Oil Powder", "role": "fat_source" },
+      { "id": "40", "name": "Psyllium Husk Powder", "role": "fiber_binder" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" },
+      { "id": "36", "name": "Cocoa Powder", "role": "flavor" },
+      { "id": "30", "name": "Vanilla Extract", "role": "flavor" }
+    ]
+  },
+  {
+    "id": "brief-002",
+    "title": "Mezcla de desayuno con energia moderada",
+    "locale": "es-CO",
+    "brief": "Polvo para desayuno reconstituible, con energia moderada y carbohidratos controlados. Perfil equilibrado, textura suave y costo bajo. Requisitos por 100 g: proteina 20-35 g, grasa 5-12 g, carbohidratos 45-60 g, fibra 4-10 g, energia 320-420 kcal.",
+    "dietary_tags": ["vegetarian"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 20, "max": 35 },
+        "fat_g": { "min": 5, "max": 12 },
+        "carbohydrate_g": { "min": 45, "max": 60 },
+        "fiber_g": { "min": 4, "max": 10 },
+        "energy_kcal": { "min": 320, "max": 420 }
+      },
+      "cost": { "max_cost_per_kg": 40 },
+      "ingredient_count": { "min": 5, "max": 9 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 6
+    },
+    "feasible_ingredients": [
+      { "id": "37", "name": "Oat Flour", "role": "carb_base" },
+      { "id": "3", "name": "Brown Rice", "role": "carb_base" },
+      {
+        "id": "61b1e9",
+        "name": "Spray-Dried Skimmed Cow's Milk Powder",
+        "role": "protein_base"
+      },
+      { "id": "34", "name": "Milk Powder (Skim)", "role": "protein_base" },
+      { "id": "42", "name": "Almond Flour", "role": "fat_source" },
+      { "id": "14", "name": "Honey", "role": "sweetener" },
+      { "id": "36", "name": "Cocoa Powder", "role": "flavor" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" }
+    ]
+  },
+  {
+    "id": "brief-003",
+    "title": "Suplemento proteico lacteo alto",
+    "locale": "es-CO",
+    "brief": "Mezcla en polvo rica en proteina con base lactea. Carbohidratos bajos, grasa moderada, sabor neutro para mezclarse con frutas. Requisitos por 100 g: proteina 70-85 g, grasa 5-12 g, carbohidratos 5-20 g, fibra 2-8 g, energia 300-400 kcal.",
+    "dietary_tags": ["high_protein"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 70, "max": 85 },
+        "fat_g": { "min": 5, "max": 12 },
+        "carbohydrate_g": { "min": 5, "max": 20 },
+        "fiber_g": { "min": 2, "max": 8 },
+        "energy_kcal": { "min": 300, "max": 400 }
+      },
+      "cost": { "max_cost_per_kg": 90 },
+      "ingredient_count": { "min": 4, "max": 8 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 5
+    },
+    "feasible_ingredients": [
+      { "id": "31", "name": "Whey Protein Isolate", "role": "protein_base" },
+      { "id": "35", "name": "Egg White Powder", "role": "protein_base" },
+      { "id": "34", "name": "Milk Powder (Skim)", "role": "protein_base" },
+      { "id": "44", "name": "MCT Oil Powder", "role": "fat_source" },
+      { "id": "40", "name": "Psyllium Husk Powder", "role": "fiber_binder" },
+      { "id": "30", "name": "Vanilla Extract", "role": "flavor" }
+    ]
+  },
+  {
+    "id": "brief-004",
+    "title": "Mezcla funcional con fibra alta",
+    "locale": "es-CO",
+    "brief": "Producto en polvo con fibra alta para saciedad, proteina moderada y carbohidratos controlados. Textura espesa y estable. Requisitos por 100 g: proteina 25-40 g, grasa 6-12 g, carbohidratos 30-45 g, fibra 12-25 g, energia 280-380 kcal.",
+    "dietary_tags": ["high_fiber"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 25, "max": 40 },
+        "fat_g": { "min": 6, "max": 12 },
+        "carbohydrate_g": { "min": 30, "max": 45 },
+        "fiber_g": { "min": 12, "max": 25 },
+        "energy_kcal": { "min": 280, "max": 380 }
+      },
+      "cost": { "max_cost_per_kg": 60 },
+      "ingredient_count": { "min": 6, "max": 10 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 6
+    },
+    "feasible_ingredients": [
+      { "id": "40", "name": "Psyllium Husk Powder", "role": "fiber_base" },
+      { "id": "43", "name": "Flaxseed Meal", "role": "fiber_fat" },
+      { "id": "41", "name": "Coconut Flour", "role": "fiber_fat" },
+      {
+        "id": "1ac4d9",
+        "name": "Peanut flour (defatted)",
+        "role": "protein_base"
+      },
+      { "id": "37", "name": "Oat Flour", "role": "carb_base" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" },
+      { "id": "36", "name": "Cocoa Powder", "role": "flavor" }
+    ]
+  },
+  {
+    "id": "brief-005",
+    "title": "Mezcla con perfil tropical",
+    "locale": "es-CO",
+    "brief": "Mezcla en polvo con perfil tropical, sabor suave y cuerpo cremoso. Requiere grasa moderada, carbohidratos medio-altos y proteina moderada. Requisitos por 100 g: proteina 20-35 g, grasa 8-18 g, carbohidratos 40-60 g, fibra 4-10 g, energia 320-430 kcal.",
+    "dietary_tags": ["vegetarian"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 20, "max": 35 },
+        "fat_g": { "min": 8, "max": 18 },
+        "carbohydrate_g": { "min": 40, "max": 60 },
+        "fiber_g": { "min": 4, "max": 10 },
+        "energy_kcal": { "min": 320, "max": 430 }
+      },
+      "cost": { "max_cost_per_kg": 55 },
+      "ingredient_count": { "min": 5, "max": 9 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 6
+    },
+    "feasible_ingredients": [
+      { "id": "18", "name": "Coconut Milk", "role": "fat_base" },
+      { "id": "41", "name": "Coconut Flour", "role": "fat_fiber" },
+      { "id": "37", "name": "Oat Flour", "role": "carb_base" },
+      { "id": "34", "name": "Milk Powder (Skim)", "role": "protein_base" },
+      { "id": "14", "name": "Honey", "role": "sweetener" },
+      { "id": "30", "name": "Vanilla Extract", "role": "flavor" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" }
+    ]
+  },
+  {
+    "id": "brief-006",
+    "title": "Mezcla vegana economica",
+    "locale": "es-CO",
+    "brief": "Polvo vegano de bajo costo para reconstitucion. Proteina moderada, carbohidratos dominantes, grasa baja. Requisitos por 100 g: proteina 25-40 g, grasa 3-8 g, carbohidratos 50-70 g, fibra 4-12 g, energia 300-420 kcal.",
+    "dietary_tags": ["vegan", "low_cost"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 25, "max": 40 },
+        "fat_g": { "min": 3, "max": 8 },
+        "carbohydrate_g": { "min": 50, "max": 70 },
+        "fiber_g": { "min": 4, "max": 12 },
+        "energy_kcal": { "min": 300, "max": 420 }
+      },
+      "cost": { "max_cost_per_kg": 35 },
+      "ingredient_count": { "min": 5, "max": 9 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 6
+    },
+    "feasible_ingredients": [
+      { "id": "37", "name": "Oat Flour", "role": "carb_base" },
+      { "id": "38", "name": "Maltodextrin", "role": "carb_base" },
+      { "id": "33", "name": "Pea Protein Isolate", "role": "protein_base" },
+      { "id": "02bed0", "name": "Hemp Protein Powder", "role": "protein_base" },
+      { "id": "40", "name": "Psyllium Husk Powder", "role": "fiber_binder" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" },
+      { "id": "36", "name": "Cocoa Powder", "role": "flavor" }
+    ]
+  },
+  {
+    "id": "brief-007",
+    "title": "Mezcla de recuperacion deportiva",
+    "locale": "es-CO",
+    "brief": "Polvo para recuperacion post-entreno con proteina alta y carbohidratos medios. Grasa moderada y sabor cacao. Requisitos por 100 g: proteina 55-70 g, grasa 6-12 g, carbohidratos 25-40 g, fibra 4-10 g, energia 320-430 kcal.",
+    "dietary_tags": ["high_protein"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 55, "max": 70 },
+        "fat_g": { "min": 6, "max": 12 },
+        "carbohydrate_g": { "min": 25, "max": 40 },
+        "fiber_g": { "min": 4, "max": 10 },
+        "energy_kcal": { "min": 320, "max": 430 }
+      },
+      "cost": { "max_cost_per_kg": 70 },
+      "ingredient_count": { "min": 5, "max": 9 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 5
+    },
+    "feasible_ingredients": [
+      { "id": "31", "name": "Whey Protein Isolate", "role": "protein_base" },
+      { "id": "35", "name": "Egg White Powder", "role": "protein_base" },
+      { "id": "37", "name": "Oat Flour", "role": "carb_base" },
+      { "id": "44", "name": "MCT Oil Powder", "role": "fat_source" },
+      { "id": "36", "name": "Cocoa Powder", "role": "flavor" },
+      { "id": "40", "name": "Psyllium Husk Powder", "role": "fiber_binder" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" }
+    ]
+  },
+  {
+    "id": "brief-008",
+    "title": "Mezcla con micronutrientes elevados",
+    "locale": "es-CO",
+    "brief": "Mezcla en polvo con aporte de micronutrientes (calcio, hierro, vitamina A). Proteina media, carbohidratos medios y grasa baja. Requisitos por 100 g: proteina 30-45 g, grasa 4-10 g, carbohidratos 40-60 g, fibra 6-14 g, energia 300-420 kcal.",
+    "dietary_tags": ["fortified"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 30, "max": 45 },
+        "fat_g": { "min": 4, "max": 10 },
+        "carbohydrate_g": { "min": 40, "max": 60 },
+        "fiber_g": { "min": 6, "max": 14 },
+        "energy_kcal": { "min": 300, "max": 420 }
+      },
+      "micros_min": {
+        "calcium_mg": 200,
+        "iron_mg": 6,
+        "vitamin_a_iu": 800
+      },
+      "cost": { "max_cost_per_kg": 60 },
+      "ingredient_count": { "min": 6, "max": 10 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 6
+    },
+    "feasible_ingredients": [
+      {
+        "id": "34",
+        "name": "Milk Powder (Skim)",
+        "role": "micronutrient_base"
+      },
+      { "id": "45", "name": "Spirulina Powder", "role": "micronutrient_base" },
+      {
+        "id": "0b868c",
+        "name": "Moringa Leaf Powder (from Tolima or Huila)",
+        "role": "micronutrient_base"
+      },
+      { "id": "37", "name": "Oat Flour", "role": "carb_base" },
+      { "id": "33", "name": "Pea Protein Isolate", "role": "protein_base" },
+      { "id": "40", "name": "Psyllium Husk Powder", "role": "fiber_binder" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" }
+    ]
+  },
+  {
+    "id": "brief-009",
+    "title": "Mezcla suave para consumo infantil",
+    "locale": "es-CO",
+    "brief": "Producto en polvo suave y de facil reconstitucion. Proteina moderada, grasa baja-moderada y carbohidratos controlados. Sabor vainilla. Requisitos por 100 g: proteina 18-30 g, grasa 4-10 g, carbohidratos 50-65 g, fibra 3-8 g, energia 300-420 kcal.",
+    "dietary_tags": ["kid_friendly"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 18, "max": 30 },
+        "fat_g": { "min": 4, "max": 10 },
+        "carbohydrate_g": { "min": 50, "max": 65 },
+        "fiber_g": { "min": 3, "max": 8 },
+        "energy_kcal": { "min": 300, "max": 420 }
+      },
+      "cost": { "max_cost_per_kg": 50 },
+      "ingredient_count": { "min": 5, "max": 8 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 6
+    },
+    "feasible_ingredients": [
+      {
+        "id": "61b1e9",
+        "name": "Spray-Dried Skimmed Cow's Milk Powder",
+        "role": "protein_base"
+      },
+      { "id": "34", "name": "Milk Powder (Skim)", "role": "protein_base" },
+      { "id": "37", "name": "Oat Flour", "role": "carb_base" },
+      { "id": "38", "name": "Maltodextrin", "role": "carb_base" },
+      { "id": "14", "name": "Honey", "role": "sweetener" },
+      { "id": "30", "name": "Vanilla Extract", "role": "flavor" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" }
+    ]
+  },
+  {
+    "id": "brief-010",
+    "title": "Mezcla funcional con cacao",
+    "locale": "es-CO",
+    "brief": "Mezcla en polvo con sabor cacao intenso, proteina media-alta y grasa moderada. Debe ser estable y con buena solubilidad. Requisitos por 100 g: proteina 35-55 g, grasa 8-16 g, carbohidratos 30-45 g, fibra 6-14 g, energia 320-430 kcal.",
+    "dietary_tags": ["functional"],
+    "constraints": {
+      "macros_per_100g": {
+        "protein_g": { "min": 35, "max": 55 },
+        "fat_g": { "min": 8, "max": 16 },
+        "carbohydrate_g": { "min": 30, "max": 45 },
+        "fiber_g": { "min": 6, "max": 14 },
+        "energy_kcal": { "min": 320, "max": 430 }
+      },
+      "cost": { "max_cost_per_kg": 75 },
+      "ingredient_count": { "min": 5, "max": 9 },
+      "target_recipe_weight_g": 100,
+      "target_moisture_percent": 5
+    },
+    "feasible_ingredients": [
+      { "id": "31", "name": "Whey Protein Isolate", "role": "protein_base" },
+      { "id": "33", "name": "Pea Protein Isolate", "role": "protein_base" },
+      { "id": "44", "name": "MCT Oil Powder", "role": "fat_source" },
+      { "id": "36", "name": "Cocoa Powder", "role": "flavor" },
+      { "id": "29", "name": "Dark Chocolate", "role": "flavor" },
+      { "id": "40", "name": "Psyllium Husk Powder", "role": "fiber_binder" },
+      { "id": "69b411", "name": "Xanthan Gum", "role": "binder" }
+    ]
+  }
+]

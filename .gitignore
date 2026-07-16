@@ -5,7 +5,15 @@ __pycache__/
 assets/external/
 .states
 .venv
-data
+# Ignore the bulky data/ contents (vector DBs, full FoodData dumps, the 456MB
+# branded-foods CSV) but keep the small reference tables the code depends on.
+data/*
+!data/README.md
+!data/ingredients.csv
+!data/raw_ingredients.csv
+!data/usda_foundation_foods_standardized.csv
+!data/usda_foundation_foods_with_nutrients.csv
+!data/evaluation_briefs.json
 docs/
 .vscode/
 *.docx
