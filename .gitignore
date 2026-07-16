@@ -10,3 +10,5 @@ docs/
 .vscode/
 *.docx
 .env
+plantuml.jar
+2409.12832v3.pdf
