@@ -233,7 +233,7 @@ If you use PyBlend in your research, please cite the accompanying paper:
             Retrieval and Language Agents: System Design and In-Silico Evaluation},
   author = {Vargas Carmona, Maria Isabel and Vasquez Restrepo, Andres and
             Cortes Rodriguez, Misael and Gil Gonzales, Jesus Humberto},
-  year   = {},
+  year   = {2026},
   note   = {Functional Foods Research Group (GAF), Universidad Nacional de Colombia,
             Sede Medell\'in}
 }
