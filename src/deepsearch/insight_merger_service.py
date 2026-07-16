@@ -42,7 +42,8 @@ Guidelines
 3. Discard any ingredient with no clear connection to the stated query requirements.
 4. Return at most {max_ingredients} ingredients, best first.
 5. Feasibility score (0–1): 1.0 means perfect fit with strong sourcing evidence; 0.0 means
-   theoretically interesting but practically unusable.""",
+   theoretically interesting but practically unusable.
+""",
         ),
         (
             "human",

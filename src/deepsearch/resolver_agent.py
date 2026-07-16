@@ -17,10 +17,10 @@ from abc import ABC, abstractmethod
 from difflib import SequenceMatcher
 from typing import List, Optional
 
-from langgraph.prebuilt import create_react_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
+from langgraph.prebuilt import create_react_agent
 from pydantic import BaseModel, Field
 
 from src.deepsearch.service import DeepSearch
@@ -46,6 +46,7 @@ Follow these steps in order:
 2. If any result has match_score >= 70, select the one with the highest score and
    record its ingredient_id.
 3. If no result has match_score >= 70, call fetch_ingredient_from_web to look up
+4. Sometimes scores can be low, due to additional descriptors in the name (e.g. "organic", "powdered", "sweetened"). Use your judgement to decide if a fuzzy match is acceptable, even if below 70.
    nutritional data online and persist the new entry. Record the returned ingredient_id.
 
 After completing, output ONLY the following JSON (no extra text):
