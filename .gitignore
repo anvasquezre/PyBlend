@@ -6,3 +6,7 @@ assets/external/
 .states
 .venv
 data
+docs/
+.vscode/
+*.docx
+.env
