@@ -3008,7 +3008,7 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 28.858596175918183
+              "quantity_g": 12.230601982952797
             },
             {
               "ingredient": {
@@ -3044,7 +3044,7 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 2.705674108910054
+              "quantity_g": 9.314153254590101
             },
             {
               "ingredient": {
@@ -3080,7 +3080,7 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 10.723720144623835
+              "quantity_g": 11.818609322665845
             },
             {
               "ingredient": {
@@ -3116,7 +3116,7 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 15.746548873171195
+              "quantity_g": 16.04332879753698
             },
             {
               "ingredient": {
@@ -3152,7 +3152,7 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 17.409277881766798
+              "quantity_g": 7.569437668595644
             },
             {
               "ingredient": {
@@ -3188,7 +3188,7 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 5.865141773155462
+              "quantity_g": 26.97284647503375
             },
             {
               "ingredient": {
@@ -3224,7 +3224,7 @@
                 "process_constraints": null,
                 "sources": []
               },
-              "quantity_g": 18.69104104245446
+              "quantity_g": 16.05102249862488
             }
           ],
           "description": "Baseline raw formulation prior to dehydration [Dehydrated]"
@@ -3273,7 +3273,7 @@
                   "Commodity reports and specialty retailers"
                 ]
               },
-              "quantity_g": 30.47772533430303
+              "quantity_g": 12.916807374735624
             },
             {
               "ingredient": {
@@ -3314,7 +3314,7 @@
                   "nan"
                 ]
               },
-              "quantity_g": 8.804905574758141
+              "quantity_g": 30.310464828496595
             },
             {
               "ingredient": {
@@ -3357,7 +3357,7 @@
                   "Web research context provided"
                 ]
               },
-              "quantity_g": 13.131085891376125
+              "quantity_g": 14.471766517550012
             },
             {
               "ingredient": {
@@ -3402,7 +3402,7 @@
                   "Herb suppliers"
                 ]
               },
-              "quantity_g": 22.46164475222043
+              "quantity_g": 22.884986100498516
             },
             {
               "ingredient": {
@@ -3443,7 +3443,7 @@
                   "Web research context provided"
                 ]
               },
-              "quantity_g": 19.10046487599557
+              "quantity_g": 8.304754470687794
             },
             {
               "ingredient": {
@@ -3490,7 +3490,7 @@
                   "WHO and FDA Guidance"
                 ]
               },
-              "quantity_g": 5.739588279540513
+              "quantity_g": 26.395446091776147
             },
             {
               "ingredient": {
@@ -3533,18 +3533,18 @@
                   "Industry and market reports"
                 ]
               },
-              "quantity_g": 20.070916555655796
+              "quantity_g": 17.235997313959604
             }
           ],
           "description": "Baseline raw formulation prior to dehydration"
         },
         "total_weight_g": 100.0,
-        "raw_total_weight_g": 119.8,
+        "raw_total_weight_g": 132.5,
         "total_cost_usd": 1.2,
         "cost_per_100g_usd": 1.2,
         "scores": {
-          "overall_fitness": 0.5066,
-          "nutrition_score": 0.4079,
+          "overall_fitness": 0.1667,
+          "nutrition_score": 0.0,
           "cost_score": 1.0,
           "flavor_score": 0.0
         },
@@ -3556,15 +3556,15 @@
           "water": 1.0,
           "energy": 0.0,
           "calcium": 1.0,
-          "iron": 0.5151,
+          "iron": 1.0,
           "vitamin_a": 0.0
         },
         "cost_details": {
-          "cost_per_kg": 11.999996773907863,
-          "cost_per_100g": 1.1999996773907864,
-          "total_cost": 1.1999996773907862,
+          "cost_per_kg": 11.99999999992394,
+          "cost_per_100g": 1.199999999992394,
+          "total_cost": 1.199999999992394,
           "desirability": {
-            "cost_per_kg": 0.9999994623179772
+            "cost_per_kg": 0.9999999999873234
           }
         },
         "constraints_met": true,
@@ -3573,11 +3573,11 @@
     ],
     "generations_run": 0,
     "total_evaluations": 2,
-    "best_fitness": 0.5066023753238657,
-    "average_fitness": 0.5066023753238657,
+    "best_fitness": 0.16666933544753493,
+    "average_fitness": 0.16666933544753493,
     "fitness_history": [
-      0.24842513868181684,
-      0.5066023753238657
+      0.144665629526079,
+      0.16666933544753493
     ],
     "diversity_history": [],
     "criteria_used": {
@@ -3658,6 +3658,6 @@
       },
       "target_recipe_weight_g": 100.0
     },
-    "execution_time_seconds": 0.23796701431274414
+    "execution_time_seconds": 8.418856859207153
   }
 }

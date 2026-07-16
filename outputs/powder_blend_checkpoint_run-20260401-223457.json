@@ -1,0 +1,14 @@
+{
+  "thread_id": "run-20260401-223457",
+  "timestamp": "2026-04-01T22:34:57.901001",
+  "brief": "Producto en polvo con fibra alta para saciedad, proteina moderada y carbohidratos controlados. Textura espesa y estable. Requisitos por 100 g: proteina 25-40 g, grasa 6-12 g, carbohidratos 30-45 g, fibra 12-25 g, energia 280-380 kcal.",
+  "optimizer_strategy": "least_squares",
+  "status": "running",
+  "next": [],
+  "error": null,
+  "traceback": "",
+  "state": {},
+  "current_node": "deep_search",
+  "current_node_label": "Web Deep Search",
+  "updated": "2026-04-01T22:35:03.189639"
+}

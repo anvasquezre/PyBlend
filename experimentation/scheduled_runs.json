@@ -1,0 +1,82 @@
+[
+  {
+    "brief_id": "brief-002",
+    "title": "Mezcla de desayuno con energia moderada",
+    "job_id": "c16e60a0-f3f6-4b52-883f-7a8ed0ff3928",
+    "thread_id": "run-20260401-223942-f7b485",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:42"
+  },
+  {
+    "brief_id": "brief-001",
+    "title": "Batido proteico vegano alto en proteina",
+    "job_id": "12506fb0-0f66-4ec5-9c02-b86ac6c58883",
+    "thread_id": "run-20260401-223952-79d46b",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:52"
+  },
+  {
+    "brief_id": "brief-003",
+    "title": "Suplemento proteico lacteo alto",
+    "job_id": "1e371502-e696-4a5d-afd5-d3b8de428be2",
+    "thread_id": "run-20260401-223952-3658ce",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:52"
+  },
+  {
+    "brief_id": "brief-004",
+    "title": "Mezcla funcional con fibra alta",
+    "job_id": "2c3757d8-0c58-451f-ab65-3b0b0ac8574a",
+    "thread_id": "run-20260401-223952-3badcf",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:52"
+  },
+  {
+    "brief_id": "brief-005",
+    "title": "Mezcla con perfil tropical",
+    "job_id": "e7b9aaf9-624c-4e32-801c-0f7179003517",
+    "thread_id": "run-20260401-223952-8a8bda",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:52"
+  },
+  {
+    "brief_id": "brief-006",
+    "title": "Mezcla vegana economica",
+    "job_id": "bdca7d90-2c42-47ab-81bf-58ad7a8039e7",
+    "thread_id": "run-20260401-223952-6437d4",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:52"
+  },
+  {
+    "brief_id": "brief-008",
+    "title": "Mezcla con micronutrientes elevados",
+    "job_id": "1d3ff4d4-748d-420c-bf69-d31572f0fde5",
+    "thread_id": "run-20260401-223952-0bd090",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:53"
+  },
+  {
+    "brief_id": "brief-009",
+    "title": "Mezcla suave para consumo infantil",
+    "job_id": "1f099324-81b3-4d49-9b0d-9070c87215a3",
+    "thread_id": "run-20260401-223952-d2b5f4",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:53"
+  },
+  {
+    "brief_id": "brief-007",
+    "title": "Mezcla de recuperacion deportiva",
+    "job_id": "cf3141d9-e956-417d-9836-8c7f44fd9253",
+    "thread_id": "run-20260401-223952-cbc2d0",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:53"
+  },
+  {
+    "brief_id": "brief-010",
+    "title": "Mezcla funcional con cacao",
+    "job_id": "66176a7f-fa72-4bbb-9207-291f3d3ffca8",
+    "thread_id": "run-20260401-223952-43490a",
+    "optimizer_strategy": "least_squares",
+    "scheduled_at": "2026-04-01T22:39:53"
+  }
+]

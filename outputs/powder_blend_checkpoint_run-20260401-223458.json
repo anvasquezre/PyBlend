@@ -1,0 +1,14 @@
+{
+  "thread_id": "run-20260401-223458",
+  "timestamp": "2026-04-01T22:34:58.154645",
+  "brief": "Mezcla en polvo con sabor cacao intenso, proteina media-alta y grasa moderada. Debe ser estable y con buena solubilidad. Requisitos por 100 g: proteina 35-55 g, grasa 8-16 g, carbohidratos 30-45 g, fibra 6-14 g, energia 320-430 kcal.",
+  "optimizer_strategy": "least_squares",
+  "status": "running",
+  "next": [],
+  "error": null,
+  "traceback": "",
+  "state": {},
+  "current_node": "deep_search",
+  "current_node_label": "Web Deep Search",
+  "updated": "2026-04-01T22:35:03.196646"
+}
